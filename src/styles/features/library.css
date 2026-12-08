@@ -189,8 +189,11 @@
   gap: 5px;
   min-width: 0;
 }
-.album-title strong {
+.album-title-text {
   min-width: 0;
+  font-size: 14px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 .album-vinyl-status {
   display: inline-flex;
@@ -201,15 +204,16 @@
 }
 .album-text strong {
   color: var(--ink);
-  font-size: 14px;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
 }
-.album-artist {
+.album-artist,
+.album-metadata {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.45;
   overflow-wrap: anywhere;
+}
+.album-metadata {
+  margin-inline-start: 6px;
 }
 .album-genre {
   display: none;

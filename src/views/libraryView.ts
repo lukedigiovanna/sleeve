@@ -78,6 +78,8 @@ export function updateLibrary(
         state.query,
         album.title,
         album.sortTitle,
+        album.musicalKey ?? null,
+        album.catalogNumber ?? null,
         ...album.artists.map((artist) => artist.name),
         album.releaseYear,
         ...album.genres.map((genre) => genre.name),

@@ -45,6 +45,21 @@ export function orderedListens(album: Album): ListeningEntry[] {
   );
 }
 
+function metadataWords(value: string): string {
+  return value
+    .normalize("NFKC")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+export function workMetadata(album: Album): string {
+  const title = ` ${metadataWords(album.title)} `;
+  return [album.musicalKey, album.catalogNumber]
+    .filter((value) => value && !title.includes(` ${metadataWords(value)} `))
+    .join(" · ");
+}
+
 export function latest(album: Album): ListeningEntry | undefined {
   return orderedListens(album)[0];
 }

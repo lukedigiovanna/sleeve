@@ -411,6 +411,8 @@ test("album fields and music links survive save and reload", async ({
   await page.locator('[data-action="edit"]').click();
   await page.locator('[name="title"]').fill('Regression "album" & friends');
   await page.locator('[name="label"]').fill("Test label");
+  await page.getByRole("textbox", { name: "Musical key" }).fill("D minor");
+  await page.getByRole("textbox", { name: "Catalog number" }).fill("Op. 125");
 
   await page
     .getByRole("region", { name: "Music links" })
@@ -427,15 +429,63 @@ test("album fields and music links survive save and reload", async ({
   await expect(page.locator("#page-title")).toHaveText(
     'Regression "album" & friends',
   );
+  const workDetails = page.getByRole("region", { name: "Work details" });
+  await expect(workDetails.locator(".detail-meta")).toHaveText(
+    "D minor · Op. 125",
+  );
+  await expect(page.locator(".detail-artist")).not.toContainText("Op. 125");
   await expect(
     page.getByRole("link", {
       name: "Test music link (opens in a new tab)",
       exact: true,
     }),
   ).toHaveAttribute("href", "https://example.com/record?a=1&b=2");
+
+  const workUrl = page.url();
+  await page.getByRole("link", { name: "Back to library" }).click();
+  for (const query of ["D minor", "Op. 125"]) {
+    await page.getByRole("searchbox", { name: "Search library" }).fill(query);
+    await expect(page.locator("#library-results")).toContainText(
+      'Regression "album" & friends',
+    );
+  }
+  const listMetadata = page.locator(
+    "#library-results .album-title .album-metadata",
+  );
+  await page.getByRole("button", { name: "List view" }).click();
+  await expect(listMetadata).toHaveText("D minor · Op. 125");
+  await page.getByRole("button", { name: "Grid view" }).click();
+  await expect(listMetadata).toHaveCount(0);
+  await page.getByRole("button", { name: "List view" }).click();
+
+  await page.goto(workUrl);
   await page.locator('[data-action="edit"]').click();
   await expect(page.locator('[name="label"]')).toHaveValue("Test label");
   await expect(page.locator('[name="vinylStatus"]')).toHaveCount(0);
+  await expect(page.getByRole("textbox", { name: "Musical key" })).toHaveValue(
+    "D minor",
+  );
+  await expect(
+    page.getByRole("textbox", { name: "Catalog number" }),
+  ).toHaveValue("Op. 125");
+  await page
+    .getByRole("textbox", { name: "Work title" })
+    .fill("Symphony in d minor");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.locator("#page-title")).toHaveText("Symphony in d minor");
+  await expect(workDetails.locator(".detail-meta")).toHaveText("Op. 125");
+  await page.getByRole("link", { name: "Back to library" }).click();
+  await expect(listMetadata).toHaveText("Op. 125");
+
+  await page.goto(workUrl);
+  await page.locator('[data-action="edit"]').click();
+  await page.getByRole("textbox", { name: "Musical key" }).clear();
+  await page.getByRole("textbox", { name: "Catalog number" }).clear();
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.locator("#editor")).not.toBeVisible();
+  await expect(workDetails).toHaveCount(0);
+  await page.getByRole("link", { name: "Back to library" }).click();
+  await expect(listMetadata).toHaveCount(0);
 });
 
 test("album artwork actions offer the preferred listening link", async ({

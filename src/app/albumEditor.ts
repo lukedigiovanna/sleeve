@@ -543,6 +543,10 @@ export class AlbumEditor {
           ${field(/* HTML */ `Work title <span class="muted" aria-hidden="true">(required)</span>`, "title", album.title, { placeholder: "Enter work title", attributes: 'required maxlength="150"' })}
           ${this.dependencies.pickers.artistPicker(album.artists ?? [])}
           <div class="field-grid">
+            ${field("Musical key", "musicalKey", album.musicalKey, { placeholder: "e.g. D minor" })}
+            ${field("Catalog number", "catalogNumber", album.catalogNumber, { placeholder: "e.g. Op. 125 or K. 550" })}
+          </div>
+          <div class="field-grid">
             ${field("Release year", "year", album.releaseYear, { type: "number", placeholder: "e.g. 1997", attributes: 'min="1000" max="9999" step="1"' })}
             ${field("Record label", "label", album.recordLabel, { placeholder: "Enter record label", attributes: 'maxlength="100"' })}
           </div>
@@ -655,6 +659,8 @@ export class AlbumEditor {
       artwork: value("artwork"),
       year: value("year"),
       label: value("label"),
+      musicalKey: value("musicalKey"),
+      catalogNumber: value("catalogNumber"),
     });
     if (!parsed.success) {
       let field: string;
@@ -677,7 +683,8 @@ export class AlbumEditor {
       );
     }
 
-    const { title, artwork, year, label } = parsed.data;
+    const { title, artwork, year, label, musicalKey, catalogNumber } =
+      parsed.data;
     const mbid = original?.musicbrainzReleaseGroupId;
 
     if (
@@ -710,8 +717,8 @@ export class AlbumEditor {
       id: mode === "edit" ? original!.id : makeId(),
       sourceId: mode === "edit" ? original?.sourceId : undefined,
       title,
-      musicalKey: original?.musicalKey,
-      catalogNumber: original?.catalogNumber,
+      musicalKey: musicalKey || null,
+      catalogNumber: catalogNumber || null,
       versions: mode === "edit" ? original?.versions : undefined,
       sortTitle: original?.sortTitle ?? null,
       artists: committedArtists.credits,
