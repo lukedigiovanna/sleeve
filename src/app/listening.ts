@@ -3,11 +3,12 @@ import { today } from "./date";
 import type { EditorDialog } from "./editorContracts";
 import type { EditorDrafts } from "./editorDrafts";
 import { field } from "../components/formFields";
+import { icon } from "../components/icons";
 import { makeId } from "./id";
 import type { Album, ListeningEntry } from "../types/albums";
 import { ratingLabels } from "../data/mockData";
 import { escapeHtml } from "../components/html";
-import { artistText } from "../components/presentation";
+import { artistText, orderedVersions } from "../components/presentation";
 import type { LibraryData } from "../types/library";
 import { ListeningNoteEditor } from "../components/listeningNoteEditor";
 import {
@@ -22,6 +23,7 @@ export interface ListeningDependencies {
   beginDraft: EditorDrafts["beginDraft"];
   library: () => LibraryData;
   finishSave: (id: string, message: string) => Promise<void>;
+  formError: EditorDialog["formError"];
 }
 
 export interface Listening {
@@ -35,6 +37,8 @@ export interface Listening {
 export function createListening(ops: ListeningDependencies): Listening {
   function openListen(album: Album, entry?: ListeningEntry): void {
     if (!ops.beginDraft({ kind: "listen", item: album, entry })) return;
+    const versions = orderedVersions(album);
+
     ops.showDialog(
       entry ? "Edit listen" : "Log a listen",
       /* HTML */ `<form
@@ -50,6 +54,28 @@ export function createListening(ops: ListeningDependencies): Listening {
             </p>
           </div>
           ${field("Date listened", "date", entry?.listenedAt.slice(0, 10) ?? today(), { type: "date", attributes: 'required min="1900-01-01" max="' + today() + '"' })}
+          ${
+            versions.length
+              ? /* HTML */ `<label class="field">
+                  <span>Version</span>
+                  <span class="select-wrap">
+                    <select name="versionId">
+                      <option value="">No version selected</option>
+                      ${versions.map((version) => /* HTML */ `<option value="${escapeHtml(version.id)}" ${version.id === entry?.versionId ? "selected" : ""}>${escapeHtml(version.label)}</option>`).join("")}
+                    </select>
+                    ${icon("down", 14)}
+                  </span>
+                </label>`
+              : ""
+          }
+          <label class="listen-attendance">
+            <input
+              type="checkbox"
+              name="attendedInPerson"
+              ${entry?.attendedInPerson ? "checked" : ""}
+            />
+            Attended in person
+          </label>
           <fieldset class="rate-field">
             <legend>Rating (optional)</legend>
             <div class="rating-picker">
@@ -85,6 +111,7 @@ ${escapeHtml(entry?.notes ?? "")}</textarea>
               <p class="listen-note-empty" role="status" hidden></p>
             </div>
           </div>
+          <p id="form-error" class="form-error" role="alert" hidden></p>
         </div>
         <div class="dialog-footer">
           <button type="button" class="button secondary" data-action="close">
@@ -182,6 +209,20 @@ ${escapeHtml(entry?.notes ?? "")}</textarea>
     });
     if (!parsed.success) return;
 
+    const versionId = String(data.get("versionId") ?? "");
+    if (
+      versionId &&
+      !album.versions?.some((version) => version.id === versionId)
+    ) {
+      const select = form.elements.namedItem("versionId");
+      if (select instanceof HTMLSelectElement)
+        ops.formError(
+          "This version is no longer available. Choose another or leave it blank.",
+          select,
+        );
+      return;
+    }
+
     const now = new Date().toISOString();
     album.updatedAt = now;
     const updates = {
@@ -189,6 +230,12 @@ ${escapeHtml(entry?.notes ?? "")}</textarea>
       listenedAt: parsed.data.date,
       rating: parsed.data.rating,
       notes: parsed.data.notes,
+      versionId: versionId || null,
+      attendedInPerson: data.has("attendedInPerson")
+        ? true
+        : entry?.attendedInPerson == null
+          ? null
+          : false,
     };
     if (entry) Object.assign(entry, updates);
     else

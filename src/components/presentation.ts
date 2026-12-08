@@ -1,4 +1,4 @@
-import type { Album, ListeningEntry } from "../types/albums";
+import type { Album, ListeningEntry, WorkVersion } from "../types/albums";
 import { icon } from "./icons.ts";
 import { escapeHtml } from "./html.ts";
 export function webUrl(value: string | null | undefined): URL | null {
@@ -43,6 +43,19 @@ export function orderedListens(album: Album): ListeningEntry[] {
   return [...album.listeningEntries].sort((a, b) =>
     b.listenedAt.localeCompare(a.listenedAt),
   );
+}
+
+export function orderedVersions(work: Album): WorkVersion[] {
+  return [...(work.versions ?? [])].sort((a, b) =>
+    a.label.localeCompare(b.label),
+  );
+}
+
+export function listenContext(work: Album, listen: ListeningEntry): string {
+  const version = work.versions?.find((item) => item.id === listen.versionId);
+  return [version?.label, listen.attendedInPerson ? "Attended in person" : ""]
+    .filter(Boolean)
+    .join(" · ");
 }
 
 function metadataWords(value: string): string {

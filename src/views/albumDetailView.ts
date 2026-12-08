@@ -12,6 +12,7 @@ import type { Album, ListeningEntry } from "../types/albums";
 import {
   cover,
   latestRatedListen,
+  listenContext,
   orderedListens,
   workMetadata,
 } from "../components/presentation";
@@ -24,15 +25,20 @@ import {
 } from "../components/externalLinks";
 import { formatListeningDate } from "../components/listeningDate";
 import { renderRating } from "../components/rating";
+import { renderWorkVersions } from "./workVersions";
 
 function renderHistoryRow(
+  work: Album,
   listen: ListeningEntry,
   targets: ReadonlyMap<string, NoteLinkTarget>,
 ): string {
   const date = formatListeningDate(listen.listenedAt);
+  const context = listenContext(work, listen);
   const note = renderListeningNote(listen.notes ?? "", targets);
   const label = `Edit listen from ${date}`;
-  const editAttributes = `data-action="edit-listen" data-id="${escapeHtml(listen.id)}" aria-label="${label}"`;
+  const contextId = `listen-context-${escapeHtml(listen.id)}`;
+  const description = context ? ` aria-describedby="${contextId}"` : "";
+  const editAttributes = `data-action="edit-listen" data-id="${escapeHtml(listen.id)}" aria-label="${label}"${description}`;
   const editIcon = icon("edit", 15);
   const edit = note.hasLinks
     ? /* HTML */ `<button
@@ -47,6 +53,7 @@ function renderHistoryRow(
       <time datetime="${escapeHtml(listen.listenedAt)}">${date}</time>
       ${renderRating(listen.rating, true)} ${edit}
     </span>
+    ${context ? /* HTML */ `<span class="listen-context" id="${contextId}">${escapeHtml(context)}</span>` : ""}
     ${listen.notes ? /* HTML */ `<span class="listen-notes">${note.html}</span>` : ""}`;
 
   if (note.hasLinks)
@@ -265,7 +272,7 @@ export function renderAlbumDetailView(
           ${
             listens.length
               ? /* HTML */ `<div class="divided-rows">
-                  ${listens.map((listen) => renderHistoryRow(listen, targets)).join("")}
+                  ${listens.map((listen) => renderHistoryRow(album, listen, targets)).join("")}
                 </div>`
               : /* HTML */ `<div class="empty detail-empty">
                   <h3>No listens logged yet</h3>
@@ -292,6 +299,7 @@ export function renderAlbumDetailView(
               </section>`
             : ""
         }
+        ${renderWorkVersions(album)}
         ${renderAdditionalCredits(additionalArtists)}
         ${renderFeaturedInstruments(album.instruments)}
         <section aria-labelledby="links-title">

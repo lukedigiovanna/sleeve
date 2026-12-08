@@ -6,7 +6,12 @@ import {
   renderListeningNote,
   type NoteLinkTarget,
 } from "../components/listeningNoteLinks.ts";
-import { albumUrl, artistText, cover } from "../components/presentation.ts";
+import {
+  albumUrl,
+  artistText,
+  cover,
+  listenContext,
+} from "../components/presentation.ts";
 import { renderRating } from "../components/rating.ts";
 import type { Album, ListeningEntry } from "../types/albums";
 import type { LibraryData } from "../types/library";
@@ -21,6 +26,7 @@ function renderEntry(
   targets: ReadonlyMap<string, NoteLinkTarget>,
 ): string {
   const note = renderListeningNote(listen.notes ?? "", targets);
+  const context = listenContext(album, listen);
 
   return /* HTML */ `<li class="activity-entry">
     ${cover(album)}
@@ -29,6 +35,7 @@ function renderEntry(
         >${escapeHtml(album.title)}</a
       >
       <div class="activity-artist">${escapeHtml(artistText(album))}</div>
+      ${context ? /* HTML */ `<span class="listen-context">${escapeHtml(context)}</span>` : ""}
     </div>
     ${listen.rating === null ? "" : renderRating(listen.rating)}
     ${
