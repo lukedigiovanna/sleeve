@@ -1,3 +1,4 @@
+:root:not([data-theme]),
 [data-theme="sage"] {
   color-scheme: dark;
   --color-bg: #181b17;
