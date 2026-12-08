@@ -45,8 +45,8 @@ test("new, changed and deleted rows are sent without replacing the library", () 
     delta.artists.deleted.map((row) => row.id),
     ["y"],
   );
-  assert.equal(delta.albums.saved[0].title, "Changed");
-  assert.deepEqual(delta.albums.deleted, []);
+  assert.equal(delta.works.saved[0].title, "Changed");
+  assert.deepEqual(delta.works.deleted, []);
 });
 test("reordered associations delete old rows before saving replacements", () => {
   const before = base(),
@@ -55,13 +55,13 @@ test("reordered associations delete old rows before saving replacements", () => 
     .reverse()
     .forEach((artist, position) => (artist.position = position));
   const delta = libraryDelta(before, next);
-  assert.equal(delta.album_artists.saved.length, 2);
+  assert.equal(delta.work_artists.saved.length, 2);
   assert.deepEqual(
-    delta.album_artists.deleted,
-    libraryDelta({ ...before, albums: [] }, before).album_artists.saved,
+    delta.work_artists.deleted,
+    libraryDelta({ ...before, albums: [] }, before).work_artists.saved,
   );
   next.albums[0].artists.pop();
-  assert.equal(libraryDelta(before, next).album_artists.deleted.length, 2);
+  assert.equal(libraryDelta(before, next).work_artists.deleted.length, 2);
 });
 
 test("primary genres and instrument categories replace changed associations without sending server timestamps", () => {
@@ -87,17 +87,19 @@ test("primary genres and instrument categories replace changed associations with
     deleted: [{ instrument_id: "i", category: "brass" }],
     saved: [{ instrument_id: "i", category: "woodwind" }],
   });
-  assert.deepEqual(delta.album_genres.deleted, [
-    { album_id: "a", genre_id: "g", is_primary: false },
+  assert.deepEqual(delta.work_genres.deleted, [
+    { work_id: "a", genre_id: "g", is_primary: false },
   ]);
-  assert.deepEqual(delta.album_genres.saved, [
-    { album_id: "a", genre_id: "g", is_primary: true },
+  assert.deepEqual(delta.work_genres.saved, [
+    { work_id: "a", genre_id: "g", is_primary: true },
   ]);
   assert.deepEqual(delta.listening_entries.saved, [
     {
       id: "listen",
-      album_id: "a",
+      work_id: "a",
       rating: 10,
+      work_version_id: null,
+      attended_in_person: null,
       listened_at: "2026-01-01T00:00:00.000Z",
       notes: null,
     },
@@ -111,9 +113,9 @@ test("vinyl status changes send album updates, including explicit null to clear"
     next.albums[0].vinylStatus = status;
     if (status === null) before.albums[0].vinylStatus = "owned";
     const delta = libraryDelta(before, next);
-    assert.equal(delta.albums.saved.length, 1);
-    assert.equal(delta.albums.saved[0].vinyl_status, status);
-    assert.deepEqual(delta.albums.deleted, []);
+    assert.equal(delta.works.saved.length, 1);
+    assert.equal(delta.works.saved[0].vinyl_status, status);
+    assert.deepEqual(delta.works.deleted, []);
   }
 });
 
@@ -136,7 +138,7 @@ test("parent changes send edge deltas without rewriting genres or album tags", (
     deleted: [],
   });
   assert.deepEqual(delta.genres, { saved: [], deleted: [] });
-  assert.deepEqual(delta.album_genres, { saved: [], deleted: [] });
+  assert.deepEqual(delta.work_genres, { saved: [], deleted: [] });
   next.genres[2].parentGenreIds = ["house"];
   assert.deepEqual(libraryDelta(before, next).genre_parents.deleted, [
     { parent_genre_id: "jazz", child_genre_id: "fusion" },
@@ -158,7 +160,7 @@ test("artist link changes only affect the artist link delta", () => {
 
   const delta = libraryDelta(before, next);
   assert.deepEqual(delta.artists, { saved: [], deleted: [] });
-  assert.deepEqual(delta.album_links, { saved: [], deleted: [] });
+  assert.deepEqual(delta.work_links, { saved: [], deleted: [] });
   assert.deepEqual(delta.artist_links, {
     saved: [
       {

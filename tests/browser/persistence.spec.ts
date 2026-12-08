@@ -64,11 +64,11 @@ test("account saves roll back, retain input for retry, and reconcile server time
   await page.waitForFunction(() => !!(window as any).resolveSave);
   await page.evaluate(() => {
     const w = window as any;
-    const row = w.savePayload.changes.albums.saved[0];
+    const row = w.savePayload.changes.works.saved[0];
     w.resolveSave({
       error: null,
       data: {
-        albums: [
+        works: [
           {
             ...row,
             created_at: "2020-01-01T00:00:00Z",
@@ -109,16 +109,16 @@ test("account saves roll back, retain input for retry, and reconcile server time
   await page.waitForFunction(() => !!(window as any).savePayload);
   expect(
     await page.evaluate(
-      () => (window as any).savePayload.changes.albums.saved[0].vinyl_status,
+      () => (window as any).savePayload.changes.works.saved[0].vinyl_status,
     ),
   ).toBe("wishlisted");
   await page.evaluate(() => {
     const w = window as any;
-    const row = w.savePayload.changes.albums.saved[0];
+    const row = w.savePayload.changes.works.saved[0];
     w.resolveSave({
       error: null,
       data: {
-        albums: [
+        works: [
           {
             ...row,
             created_at: "2020-01-01T00:00:00Z",

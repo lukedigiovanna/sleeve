@@ -8,12 +8,13 @@ export type LibraryTable =
   | "genres"
   | "genre_parents"
   | "instruments"
-  | "albums"
+  | "works"
+  | "work_versions"
   | "instrument_categories"
-  | "album_artists"
-  | "album_genres"
-  | "album_instruments"
-  | "album_links"
+  | "work_artists"
+  | "work_genres"
+  | "work_instruments"
+  | "work_links"
   | "listening_entries";
 
 type DeltaRow<Table extends LibraryTable> = Omit<
@@ -35,12 +36,13 @@ const keys: { [Table in LibraryTable]: readonly (keyof DeltaRow<Table>)[] } = {
   genres: ["id"],
   genre_parents: ["parent_genre_id", "child_genre_id"],
   instruments: ["id"],
-  albums: ["id"],
+  works: ["id"],
+  work_versions: ["id"],
   instrument_categories: ["instrument_id", "category"],
-  album_artists: ["album_id", "artist_id"],
-  album_genres: ["album_id", "genre_id"],
-  album_instruments: ["album_id", "instrument_id"],
-  album_links: ["id"],
+  work_artists: ["work_id", "artist_id"],
+  work_genres: ["work_id", "genre_id"],
+  work_instruments: ["work_id", "instrument_id"],
+  work_links: ["id"],
   listening_entries: ["id"],
 };
 
@@ -51,12 +53,13 @@ function rows(library: LibraryData): LibraryRows {
     genres: [],
     genre_parents: [],
     instruments: [],
-    albums: [],
+    works: [],
+    work_versions: [],
     instrument_categories: [],
-    album_artists: [],
-    album_genres: [],
-    album_instruments: [],
-    album_links: [],
+    work_artists: [],
+    work_genres: [],
+    work_instruments: [],
+    work_links: [],
     listening_entries: [],
   };
   result.artists = library.artists.map((a) => ({
@@ -94,9 +97,11 @@ function rows(library: LibraryData): LibraryRows {
     i.categories.map((category) => ({ instrument_id: i.id, category })),
   );
   for (const a of library.albums) {
-    result.albums.push({
+    result.works.push({
       id: a.id,
       title: a.title,
+      musical_key: a.musicalKey ?? null,
+      catalog_number: a.catalogNumber ?? null,
       record_label: a.recordLabel || null,
       vinyl_status: a.vinylStatus ?? null,
       sort_title: a.sortTitle || null,
@@ -104,41 +109,60 @@ function rows(library: LibraryData): LibraryRows {
       artwork_url: a.artworkUrl || null,
       musicbrainz_release_group_id: a.musicbrainzReleaseGroupId || null,
     });
-    result.album_artists.push(
+    result.work_artists.push(
       ...a.artists.map((c) => ({
-        album_id: a.id,
+        work_id: a.id,
         artist_id: c.id,
         role: c.role,
         position: c.position,
       })),
     );
-    result.album_genres.push(
+    result.work_genres.push(
       ...a.genres.map((g) => ({
-        album_id: a.id,
+        work_id: a.id,
         genre_id: g.id,
         is_primary: g.isPrimary,
       })),
     );
-    result.album_instruments.push(
+    result.work_instruments.push(
       ...a.instruments.map((i) => ({
-        album_id: a.id,
+        work_id: a.id,
         instrument_id: i.id,
         notes: i.notes || null,
       })),
     );
-    result.album_links.push(
+    result.work_links.push(
       ...a.links.map((l) => ({
         id: l.id,
-        album_id: a.id,
+        work_id: a.id,
         url: l.url,
         label: l.label || null,
+      })),
+    );
+    result.work_versions.push(
+      ...(a.versions ?? []).map((version) => ({
+        id: version.id,
+        work_id: a.id,
+        label: version.label,
+        conductor: version.conductor ?? null,
+        ensemble: version.ensemble ?? null,
+        performers: version.performers ?? null,
+        city: version.city ?? null,
+        venue: version.venue ?? null,
+        performance_date: version.performanceDate ?? null,
+        performance_year: version.performanceYear ?? null,
+        is_live: version.isLive ?? null,
+        release_year: version.releaseYear ?? null,
+        notes: version.notes ?? null,
       })),
     );
     result.listening_entries.push(
       ...a.listeningEntries.map((e) => ({
         id: e.id,
-        album_id: a.id,
+        work_id: a.id,
         rating: e.rating,
+        work_version_id: e.versionId ?? null,
+        attended_in_person: e.attendedInPerson ?? null,
         listened_at: new Date(e.listenedAt).toISOString(),
         notes: e.notes || null,
       })),
@@ -159,16 +183,17 @@ export function libraryDelta(
     genres: tableDelta("genres", previous, current),
     genre_parents: tableDelta("genre_parents", previous, current),
     instruments: tableDelta("instruments", previous, current),
-    albums: tableDelta("albums", previous, current),
+    works: tableDelta("works", previous, current),
+    work_versions: tableDelta("work_versions", previous, current),
     instrument_categories: tableDelta(
       "instrument_categories",
       previous,
       current,
     ),
-    album_artists: tableDelta("album_artists", previous, current),
-    album_genres: tableDelta("album_genres", previous, current),
-    album_instruments: tableDelta("album_instruments", previous, current),
-    album_links: tableDelta("album_links", previous, current),
+    work_artists: tableDelta("work_artists", previous, current),
+    work_genres: tableDelta("work_genres", previous, current),
+    work_instruments: tableDelta("work_instruments", previous, current),
+    work_links: tableDelta("work_links", previous, current),
     listening_entries: tableDelta("listening_entries", previous, current),
   };
 }
@@ -188,7 +213,8 @@ function tableDelta<Table extends LibraryTable>(
   // Replace changed association rows to allow credit reordering and primary
   // genre changes without transient uniqueness violations.
   const replace =
-    table.startsWith("album_") || table === "instrument_categories";
+    (table.startsWith("work_") && table !== "work_versions") ||
+    table === "instrument_categories";
   return {
     saved,
     deleted: previous[table].filter(

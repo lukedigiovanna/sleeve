@@ -3,7 +3,7 @@ import type { AlbumQueryRow } from "./albums";
 
 // Convert a joined database row into the application-level album shape.
 export function mapAlbum(row: AlbumQueryRow): Album {
-  const artists = row.album_artists
+  const artists = row.work_artists
     .flatMap((entry) =>
       entry.artists ? [{ entry, artist: entry.artists }] : [],
     )
@@ -19,7 +19,7 @@ export function mapAlbum(row: AlbumQueryRow): Album {
       position: entry.position,
     }));
 
-  const genres = row.album_genres
+  const genres = row.work_genres
     .flatMap((entry) => (entry.genres ? [{ entry, genre: entry.genres }] : []))
     .sort(
       (a, b) =>
@@ -33,7 +33,7 @@ export function mapAlbum(row: AlbumQueryRow): Album {
       isPrimary: entry.is_primary,
     }));
 
-  const instruments = row.album_instruments
+  const instruments = row.work_instruments
     .flatMap((entry) =>
       entry.instruments ? [{ entry, instrument: entry.instruments }] : [],
     )
@@ -48,10 +48,25 @@ export function mapAlbum(row: AlbumQueryRow): Album {
       ),
     }));
 
-  const links = row.album_links.map((link) => ({
+  const links = row.work_links.map((link) => ({
     id: link.id,
     url: link.url,
     label: link.label,
+  }));
+
+  const versions = row.work_versions.map((version) => ({
+    id: version.id,
+    label: version.label,
+    conductor: version.conductor,
+    ensemble: version.ensemble,
+    performers: version.performers,
+    city: version.city,
+    venue: version.venue,
+    performanceDate: version.performance_date,
+    performanceYear: version.performance_year,
+    isLive: version.is_live,
+    releaseYear: version.release_year,
+    notes: version.notes,
   }));
 
   const listeningEntries = [...row.listening_entries]
@@ -59,6 +74,8 @@ export function mapAlbum(row: AlbumQueryRow): Album {
     .map((entry) => ({
       id: entry.id,
       rating: entry.rating,
+      versionId: entry.work_version_id,
+      attendedInPerson: entry.attended_in_person,
       listenedAt: entry.listened_at,
       notes: entry.notes,
       createdAt: entry.created_at,
@@ -68,6 +85,9 @@ export function mapAlbum(row: AlbumQueryRow): Album {
   return {
     id: row.id,
     title: row.title,
+    musicalKey: row.musical_key,
+    catalogNumber: row.catalog_number,
+    versions,
     sortTitle: row.sort_title,
     recordLabel: row.record_label ?? undefined,
     vinylStatus: row.vinyl_status,

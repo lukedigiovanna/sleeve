@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { Tables } from "../types/database.types";
 import type { LibraryData } from "../types/library";
 
-type SavedAlbum = Pick<Tables<"albums">, "id" | "created_at" | "updated_at">;
+type SavedAlbum = Pick<Tables<"works">, "id" | "created_at" | "updated_at">;
 type SavedListen = Pick<
   Tables<"listening_entries">,
   "id" | "created_at" | "updated_at" | "listened_at"
@@ -15,9 +15,10 @@ const savedAlbum = z.object({
 }) satisfies z.ZodType<SavedAlbum>;
 const savedListen = savedAlbum.extend({
   listened_at: z.string(),
+  work_version_id: z.string().nullish(),
 }) satisfies z.ZodType<SavedListen>;
 const savedLibraryResult = z.object({
-  albums: z.array(savedAlbum).default([]),
+  works: z.array(savedAlbum).default([]),
   artists: z
     .array(
       savedAlbum.pick({ id: true }).extend({
@@ -40,7 +41,7 @@ export function reconcileLibraryTimestamps(
     throw new Error(
       "The saved library response is invalid. Refresh your library before retrying.",
     );
-  const savedAlbums = new Map(parsed.data.albums.map((row) => [row.id, row]));
+  const savedAlbums = new Map(parsed.data.works.map((row) => [row.id, row]));
   const savedEntries = new Map(
     parsed.data.listening_entries.map((row) => [row.id, row]),
   );
@@ -66,6 +67,8 @@ export function reconcileLibraryTimestamps(
         entry.createdAt = saved.created_at;
         entry.updatedAt = saved.updated_at;
         entry.listenedAt = saved.listened_at;
+        if (saved.work_version_id !== undefined)
+          entry.versionId = saved.work_version_id;
       }
     }
   }

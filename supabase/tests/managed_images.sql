@@ -21,38 +21,38 @@ from (values
 ) assets(asset_id, owner_id, used);
 
 -- A pre-migration URL must survive the INSERT and UPDATE sides of an upsert.
-alter table public.albums disable trigger validate_album_image;
-insert into public.albums(id, user_id, title, artwork_url)
+alter table public.works disable trigger validate_album_image;
+insert into public.works(id, user_id, title, artwork_url)
 values ('bbbbbbbb-0000-4000-8000-000000000001', '11111111-1111-4111-8111-111111111111', 'Legacy', 'https://legacy.example/art.jpg');
-alter table public.albums enable trigger validate_album_image;
+alter table public.works enable trigger validate_album_image;
 update public.image_assets set ready_at = null where id = 'aaaaaaaa-0000-4000-8000-000000000004';
 set local role authenticated;
 set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 select pg_temp.assert_true((select count(*) = 3 from public.image_assets), 'Registry RLS must hide other owners');
-select public.save_library_changes('{"albums":{"saved":[{"id":"bbbbbbbb-0000-4000-8000-000000000001","title":"Legacy edit","artwork_url":"https://legacy.example/art.jpg"}]}}'::jsonb);
-select pg_temp.assert_true((select title = 'Legacy edit' and artwork_url = 'https://legacy.example/art.jpg' from public.albums), 'Legacy image blocked an unrelated save');
+select public.save_library_changes('{"works":{"saved":[{"id":"bbbbbbbb-0000-4000-8000-000000000001","title":"Legacy edit","artwork_url":"https://legacy.example/art.jpg"}]}}'::jsonb);
+select pg_temp.assert_true((select title = 'Legacy edit' and artwork_url = 'https://legacy.example/art.jpg' from public.works), 'Legacy image blocked an unrelated save');
 
 -- A newly created album must accept the same ready image as an existing album.
-select public.save_library_changes('{"albums":{"saved":[{"id":"bbbbbbbb-0000-4000-8000-000000000002","title":"New managed album","artwork_url":"https://storage.example/aaaaaaaa-0000-4000-8000-000000000001.webp"}]}}'::jsonb);
-select pg_temp.assert_true((select artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000001.webp' from public.albums where id = 'bbbbbbbb-0000-4000-8000-000000000002'), 'New album image must use its ready asset');
-delete from public.albums where id = 'bbbbbbbb-0000-4000-8000-000000000002';
+select public.save_library_changes('{"works":{"saved":[{"id":"bbbbbbbb-0000-4000-8000-000000000002","title":"New managed album","artwork_url":"https://storage.example/aaaaaaaa-0000-4000-8000-000000000001.webp"}]}}'::jsonb);
+select pg_temp.assert_true((select artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000001.webp' from public.works where id = 'bbbbbbbb-0000-4000-8000-000000000002'), 'New album image must use its ready asset');
+delete from public.works where id = 'bbbbbbbb-0000-4000-8000-000000000002';
 
 do $$
 begin
     begin
-        update public.albums set artwork_url = 'https://new.example/art.jpg';
+        update public.works set artwork_url = 'https://new.example/art.jpg';
         raise exception 'New external URLs must require import';
     exception when raise_exception then
         if sqlerrm not like 'Import the image%' then raise; end if;
     end;
     begin
-        update public.albums set artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000002.webp';
+        update public.works set artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000002.webp';
         raise exception 'Other-account assets must be rejected';
     exception when raise_exception then
         if sqlerrm not like 'Import the image%' then raise; end if;
     end;
     begin
-        update public.albums set artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000004.webp';
+        update public.works set artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000004.webp';
         raise exception 'Pending assets must be rejected';
     exception when raise_exception then
         if sqlerrm not like 'Import the image%' then raise; end if;
@@ -69,7 +69,7 @@ begin
     end;
 end;
 $$;
-update public.albums set artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000001.webp';
+update public.works set artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000001.webp';
 reset role;
 set local role service_role;
 create temporary table claimed as select * from public.claim_unused_image_assets();
@@ -82,15 +82,15 @@ set local request.jwt.claim.sub = '11111111-1111-4111-8111-111111111111';
 do $$
 begin
     begin
-        update public.albums set artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000003.webp';
+        update public.works set artwork_url = 'https://storage.example/aaaaaaaa-0000-4000-8000-000000000003.webp';
         raise exception 'Claimed assets must not be attached';
     exception when raise_exception then
         if sqlerrm not like 'Import the image%' then raise; end if;
     end;
 end;
 $$;
-update public.albums set artwork_url = null;
-select pg_temp.assert_true((select artwork_url is null from public.albums), 'Clearing the image must succeed');
+update public.works set artwork_url = null;
+select pg_temp.assert_true((select artwork_url is null from public.works), 'Clearing the image must succeed');
 reset role;
 delete from auth.users where id = '11111111-1111-4111-8111-111111111111';
 select pg_temp.assert_true((select count(*) = 3 from public.image_assets where user_id is null), 'Account deletion must retain cleanup metadata');

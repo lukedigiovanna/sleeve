@@ -7,6 +7,8 @@ import { mapAlbum } from "./albumMapper";
 const ALBUM_SELECT = `
     id,
     title,
+    musical_key,
+    catalog_number,
     sort_title,
     record_label,
     vinyl_status,
@@ -15,7 +17,7 @@ const ALBUM_SELECT = `
     musicbrainz_release_group_id,
     created_at,
     updated_at,
-    album_artists (
+    work_artists (
         role,
         position,
         artists (
@@ -27,7 +29,7 @@ const ALBUM_SELECT = `
             photo_url
         )
     ),
-    album_genres (
+    work_genres (
         is_primary,
         genres (
             id,
@@ -35,7 +37,7 @@ const ALBUM_SELECT = `
             genre_parents!genre_parents_child_genre_id_user_id_fkey(parent_genre_id)
         )
     ),
-    album_instruments (
+    work_instruments (
         notes,
         instruments (
             id,
@@ -46,14 +48,30 @@ const ALBUM_SELECT = `
             )
         )
     ),
-    album_links (
+    work_links (
         id,
         url,
         label
     ),
+    work_versions (
+        id,
+        label,
+        conductor,
+        ensemble,
+        performers,
+        city,
+        venue,
+        performance_date,
+        performance_year,
+        is_live,
+        release_year,
+        notes
+    ),
     listening_entries (
         id,
         rating,
+        work_version_id,
+        attended_in_person,
         listened_at,
         notes,
         created_at,
@@ -63,7 +81,7 @@ const ALBUM_SELECT = `
 
 // Build a fresh query for each read so concurrent callers cannot share URL state.
 function selectAlbums() {
-  return supabase.from("albums").select(ALBUM_SELECT);
+  return supabase.from("works").select(ALBUM_SELECT);
 }
 
 export type AlbumQueryRow = QueryData<ReturnType<typeof selectAlbums>>[number];
