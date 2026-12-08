@@ -14,9 +14,9 @@ export type Database = {
   };
   public: {
     Tables: {
-      album_artists: {
+      work_artists: {
         Row: {
-          album_id: string;
+          work_id: string;
           artist_id: string;
           created_at: string;
           position: number;
@@ -24,7 +24,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
-          album_id: string;
+          work_id: string;
           artist_id: string;
           created_at?: string;
           position?: number;
@@ -32,7 +32,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
-          album_id?: string;
+          work_id?: string;
           artist_id?: string;
           created_at?: string;
           position?: number;
@@ -41,14 +41,14 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "album_artists_album_id_user_id_fkey";
-            columns: ["album_id", "user_id"];
+            foreignKeyName: "work_artists_work_id_user_id_fkey";
+            columns: ["work_id", "user_id"];
             isOneToOne: false;
-            referencedRelation: "albums";
+            referencedRelation: "works";
             referencedColumns: ["id", "user_id"];
           },
           {
-            foreignKeyName: "album_artists_artist_id_user_id_fkey";
+            foreignKeyName: "work_artists_artist_id_user_id_fkey";
             columns: ["artist_id", "user_id"];
             isOneToOne: false;
             referencedRelation: "artists";
@@ -56,23 +56,23 @@ export type Database = {
           },
         ];
       };
-      album_genres: {
+      work_genres: {
         Row: {
-          album_id: string;
+          work_id: string;
           created_at: string;
           genre_id: string;
           is_primary: boolean;
           user_id: string;
         };
         Insert: {
-          album_id: string;
+          work_id: string;
           created_at?: string;
           genre_id: string;
           is_primary?: boolean;
           user_id?: string;
         };
         Update: {
-          album_id?: string;
+          work_id?: string;
           created_at?: string;
           genre_id?: string;
           is_primary?: boolean;
@@ -80,14 +80,14 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "album_genres_album_id_user_id_fkey";
-            columns: ["album_id", "user_id"];
+            foreignKeyName: "work_genres_work_id_user_id_fkey";
+            columns: ["work_id", "user_id"];
             isOneToOne: false;
-            referencedRelation: "albums";
+            referencedRelation: "works";
             referencedColumns: ["id", "user_id"];
           },
           {
-            foreignKeyName: "album_genres_genre_id_user_id_fkey";
+            foreignKeyName: "work_genres_genre_id_user_id_fkey";
             columns: ["genre_id", "user_id"];
             isOneToOne: false;
             referencedRelation: "genres";
@@ -95,23 +95,23 @@ export type Database = {
           },
         ];
       };
-      album_instruments: {
+      work_instruments: {
         Row: {
-          album_id: string;
+          work_id: string;
           created_at: string;
           instrument_id: string;
           notes: string | null;
           user_id: string;
         };
         Insert: {
-          album_id: string;
+          work_id: string;
           created_at?: string;
           instrument_id: string;
           notes?: string | null;
           user_id?: string;
         };
         Update: {
-          album_id?: string;
+          work_id?: string;
           created_at?: string;
           instrument_id?: string;
           notes?: string | null;
@@ -119,14 +119,14 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "album_instruments_album_id_user_id_fkey";
-            columns: ["album_id", "user_id"];
+            foreignKeyName: "work_instruments_work_id_user_id_fkey";
+            columns: ["work_id", "user_id"];
             isOneToOne: false;
-            referencedRelation: "albums";
+            referencedRelation: "works";
             referencedColumns: ["id", "user_id"];
           },
           {
-            foreignKeyName: "album_instruments_instrument_id_user_id_fkey";
+            foreignKeyName: "work_instruments_instrument_id_user_id_fkey";
             columns: ["instrument_id", "user_id"];
             isOneToOne: false;
             referencedRelation: "instruments";
@@ -134,9 +134,9 @@ export type Database = {
           },
         ];
       };
-      album_links: {
+      work_links: {
         Row: {
-          album_id: string;
+          work_id: string;
           created_at: string;
           id: string;
           label: string | null;
@@ -144,7 +144,7 @@ export type Database = {
           user_id: string;
         };
         Insert: {
-          album_id: string;
+          work_id: string;
           created_at?: string;
           id?: string;
           label?: string | null;
@@ -152,7 +152,7 @@ export type Database = {
           user_id?: string;
         };
         Update: {
-          album_id?: string;
+          work_id?: string;
           created_at?: string;
           id?: string;
           label?: string | null;
@@ -161,16 +161,83 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "album_links_album_id_user_id_fkey";
-            columns: ["album_id", "user_id"];
+            foreignKeyName: "work_links_work_id_user_id_fkey";
+            columns: ["work_id", "user_id"];
             isOneToOne: false;
-            referencedRelation: "albums";
+            referencedRelation: "works";
             referencedColumns: ["id", "user_id"];
           },
         ];
       };
-      albums: {
+      work_versions: {
         Row: {
+          city: string | null;
+          conductor: string | null;
+          created_at: string;
+          ensemble: string | null;
+          id: string;
+          is_live: boolean | null;
+          label: string;
+          notes: string | null;
+          performance_date: string | null;
+          performance_year: number | null;
+          performers: string[] | null;
+          release_year: number | null;
+          updated_at: string;
+          user_id: string;
+          venue: string | null;
+          work_id: string;
+        };
+        Insert: {
+          city?: string | null;
+          conductor?: string | null;
+          created_at?: string;
+          ensemble?: string | null;
+          id?: string;
+          is_live?: boolean | null;
+          label: string;
+          notes?: string | null;
+          performance_date?: string | null;
+          performance_year?: number | null;
+          performers?: string[] | null;
+          release_year?: number | null;
+          updated_at?: string;
+          user_id?: string;
+          venue?: string | null;
+          work_id: string;
+        };
+        Update: {
+          city?: string | null;
+          conductor?: string | null;
+          created_at?: string;
+          ensemble?: string | null;
+          id?: string;
+          is_live?: boolean | null;
+          label?: string;
+          notes?: string | null;
+          performance_date?: string | null;
+          performance_year?: number | null;
+          performers?: string[] | null;
+          release_year?: number | null;
+          updated_at?: string;
+          user_id?: string;
+          venue?: string | null;
+          work_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "work_versions_work_id_user_id_fkey";
+            columns: ["work_id", "user_id"];
+            isOneToOne: false;
+            referencedRelation: "works";
+            referencedColumns: ["id", "user_id"];
+          },
+        ];
+      };
+      works: {
+        Row: {
+          musical_key: string | null;
+          catalog_number: string | null;
           artwork_url: string | null;
           created_at: string;
           id: string;
@@ -184,6 +251,8 @@ export type Database = {
           vinyl_status: Database["public"]["Enums"]["vinyl_status"] | null;
         };
         Insert: {
+          musical_key?: string | null;
+          catalog_number?: string | null;
           artwork_url?: string | null;
           created_at?: string;
           id?: string;
@@ -197,6 +266,8 @@ export type Database = {
           vinyl_status?: Database["public"]["Enums"]["vinyl_status"] | null;
         };
         Update: {
+          musical_key?: string | null;
+          catalog_number?: string | null;
           artwork_url?: string | null;
           created_at?: string;
           id?: string;
@@ -453,7 +524,9 @@ export type Database = {
       };
       listening_entries: {
         Row: {
-          album_id: string;
+          attended_in_person: boolean | null;
+          work_version_id: string | null;
+          work_id: string;
           created_at: string;
           id: string;
           listened_at: string;
@@ -463,7 +536,9 @@ export type Database = {
           user_id: string;
         };
         Insert: {
-          album_id: string;
+          attended_in_person?: boolean | null;
+          work_version_id?: string | null;
+          work_id: string;
           created_at?: string;
           id?: string;
           listened_at?: string;
@@ -473,7 +548,9 @@ export type Database = {
           user_id?: string;
         };
         Update: {
-          album_id?: string;
+          attended_in_person?: boolean | null;
+          work_version_id?: string | null;
+          work_id?: string;
           created_at?: string;
           id?: string;
           listened_at?: string;
@@ -484,11 +561,18 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "listening_entries_album_id_user_id_fkey";
-            columns: ["album_id", "user_id"];
+            foreignKeyName: "listening_entries_work_id_user_id_fkey";
+            columns: ["work_id", "user_id"];
             isOneToOne: false;
-            referencedRelation: "albums";
+            referencedRelation: "works";
             referencedColumns: ["id", "user_id"];
+          },
+          {
+            foreignKeyName: "listening_entries_work_version_fkey";
+            columns: ["work_id", "user_id", "work_version_id"];
+            isOneToOne: false;
+            referencedRelation: "work_versions";
+            referencedColumns: ["work_id", "user_id", "id"];
           },
         ];
       };

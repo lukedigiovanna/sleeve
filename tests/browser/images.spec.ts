@@ -10,7 +10,7 @@ test("account image imports retain failed input, retry, and save owned URLs acro
       auth: { getSession: async () => ({ data: { session: { access_token: "account-token" } }, error: null }) },
       rpc: async (name, payload) => {
         window.savedChanges = payload.changes;
-        return { error: null, data: { albums: payload.changes.albums.saved.map(row => ({ ...row, created_at: "2026-01-01", updated_at: "2026-11-16" })) } };
+        return { error: null, data: { works: payload.changes.works.saved.map(row => ({ ...row, created_at: "2026-01-01", updated_at: "2026-11-16" })) } };
       }
     };`,
     }),
@@ -100,7 +100,7 @@ test("account image imports retain failed input, retry, and save owned URLs acro
   );
   expect(
     await page.evaluate(
-      () => (window as any).savedChanges.albums.saved[0].artwork_url,
+      () => (window as any).savedChanges.works.saved[0].artwork_url,
     ),
   ).toContain("asset.webp");
 
@@ -115,7 +115,7 @@ test("account image imports retain failed input, retry, and save owned URLs acro
   await expect(page.locator("#page-title")).toHaveText("New managed album");
   expect(
     await page.evaluate(
-      () => (window as any).savedChanges.albums.saved[0].artwork_url,
+      () => (window as any).savedChanges.works.saved[0].artwork_url,
     ),
   ).toContain("asset.webp");
 

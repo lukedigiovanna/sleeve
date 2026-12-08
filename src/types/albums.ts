@@ -5,10 +5,8 @@ export type VinylStatus = Enums<"vinyl_status">;
 export type ArtistRole = Enums<"artist_role">;
 export type InstrumentCategory = Enums<"instrument_category">;
 
-// A user's complete album, including the records joined to it in the database.
-// This is the shape album-facing application code should consume; it is
-// intentionally not a raw database row.
-export interface Album {
+// A user's complete work, including its related library records.
+export interface Work {
   id: string;
   title: string;
   /** Browser demo provenance; not a MusicBrainz identifier. */
@@ -30,7 +28,12 @@ export interface Album {
   instruments: AlbumInstrument[];
   links: AlbumLink[];
   listeningEntries: ListeningEntry[];
+  musicalKey?: string | null;
+  catalogNumber?: string | null;
+  versions?: WorkVersion[];
 }
+
+export type Album = Work;
 
 // An artist credit on an album, combining the artist record with the role and
 // position stored on the album/artist link.
@@ -84,10 +87,27 @@ export interface ExternalLink {
 
 export type AlbumLink = ExternalLink;
 
-// A single listening event for an album.
+export interface WorkVersion {
+  id: string;
+  label: string;
+  conductor?: string | null;
+  ensemble?: string | null;
+  performers?: string[] | null;
+  city?: string | null;
+  venue?: string | null;
+  performanceDate?: string | null;
+  performanceYear?: number | null;
+  isLive?: boolean | null;
+  releaseYear?: number | null;
+  notes?: string | null;
+}
+
+// A single listening event for a work.
 export interface ListeningEntry {
   id: string;
   rating: number | null;
+  versionId?: string | null;
+  attendedInPerson?: boolean | null;
   listenedAt: string;
   notes: string | null;
   createdAt: string;

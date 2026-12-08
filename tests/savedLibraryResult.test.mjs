@@ -25,7 +25,7 @@ const library = () => ({
 test("timestamp reconciliation uses the final returned album row and leaves unsaved entries alone", () => {
   const next = library();
   reconcileLibraryTimestamps(next, {
-    albums: [
+    works: [
       { id: "a", created_at: "created", updated_at: "initial" },
       {
         id: "a",
@@ -70,9 +70,9 @@ test("malformed RPC projections fail before any local timestamps change", () => 
   for (const invalid of [
     null,
     [],
-    { albums: null },
+    { works: null },
     {
-      albums: [{ id: "a", created_at: "created", updated_at: "updated" }],
+      works: [{ id: "a", created_at: "created", updated_at: "updated" }],
       listening_entries: [
         {
           id: "listen",

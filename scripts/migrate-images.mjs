@@ -31,7 +31,7 @@ if (authError || !user)
 let migrated = 0;
 let failed = 0;
 for (const [table, field] of [
-  ["albums", "artwork_url"],
+  ["works", "artwork_url"],
   ["artists", "photo_url"],
   ["instruments", "image_url"],
 ]) {

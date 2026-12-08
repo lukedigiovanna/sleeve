@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { mapAlbum } from "../src/services/albumMapper.ts";
+import { libraryDelta } from "../src/services/libraryDelta.ts";
 
 const row = () => ({
   id: "album",
@@ -13,18 +14,19 @@ const row = () => ({
   musicbrainz_release_group_id: null,
   created_at: "created",
   updated_at: "updated",
-  album_artists: [],
-  album_genres: [],
-  album_instruments: [],
-  album_links: [],
+  work_artists: [],
+  work_genres: [],
+  work_instruments: [],
+  work_links: [],
   listening_entries: [],
+  work_versions: [],
 });
 
 test("album mapper skips absent joins and keeps nullable album metadata", () => {
   const input = row();
-  input.album_artists = [{ artists: null, position: 0, role: "primary" }];
-  input.album_genres = [{ genres: null, is_primary: true }];
-  input.album_instruments = [{ instruments: null, notes: null }];
+  input.work_artists = [{ artists: null, position: 0, role: "primary" }];
+  input.work_genres = [{ genres: null, is_primary: true }];
+  input.work_instruments = [{ instruments: null, notes: null }];
   const result = mapAlbum(input);
   assert.deepEqual(result.artists, []);
   assert.deepEqual(result.genres, []);
@@ -38,7 +40,7 @@ test("album mapper skips absent joins and keeps nullable album metadata", () => 
 
 test("album mapper preserves credit positions, primary genre ordering, instrument categories, and newest listens", () => {
   const input = row();
-  input.album_artists = [2, 0, 1].map((position) => ({
+  input.work_artists = [2, 0, 1].map((position) => ({
     position,
     role: position === 0 ? "primary" : "featured",
     artists: {
@@ -47,7 +49,7 @@ test("album mapper preserves credit positions, primary genre ordering, instrumen
       photo_url: "photo",
     },
   }));
-  input.album_genres = [
+  input.work_genres = [
     { genres: { id: "z", name: "Z", genre_parents: [] }, is_primary: true },
     {
       genres: { id: "b", name: "B", genre_parents: [{ parent_genre_id: "z" }] },
@@ -58,7 +60,7 @@ test("album mapper preserves credit positions, primary genre ordering, instrumen
       is_primary: false,
     },
   ];
-  input.album_instruments = ["Z", "A"].map((name) => ({
+  input.work_instruments = ["Z", "A"].map((name) => ({
     notes: `${name} notes`,
     instruments: {
       id: name,
@@ -67,7 +69,7 @@ test("album mapper preserves credit positions, primary genre ordering, instrumen
       instrument_categories: [{ category: "brass" }],
     },
   }));
-  input.album_links = [{ id: "link", url: "https://example.com", label: null }];
+  input.work_links = [{ id: "link", url: "https://example.com", label: null }];
   input.listening_entries = ["2026-01-01", "2026-03-01", "2026-02-01"].map(
     (date) => ({
       id: date,
@@ -96,7 +98,7 @@ test("album mapper preserves credit positions, primary genre ordering, instrumen
   );
   assert.deepEqual(result.instruments[0].categories, ["brass"]);
   assert.equal(result.instruments[0].notes, "A notes");
-  assert.deepEqual(result.links, input.album_links);
+  assert.deepEqual(result.links, input.work_links);
   assert.deepEqual(
     result.listeningEntries.map((entry) => entry.listenedAt),
     ["2026-03-01", "2026-02-01", "2026-01-01"],
@@ -111,4 +113,50 @@ test("album mapper preserves owned and wishlisted vinyl status", () => {
       vinyl_status,
     );
   }
+});
+
+test("version details round trip through work reads and listen saves", () => {
+  const version = {
+    id: "version",
+    label: "Concert",
+    conductor: null,
+    ensemble: "City Orchestra",
+    performers: ["Soloist"],
+    city: "Boston",
+    venue: null,
+    performance_date: null,
+    performance_year: 2026,
+    is_live: true,
+    release_year: null,
+    notes: null,
+  };
+  const album = mapAlbum({
+    ...row(),
+    musical_key: "C minor",
+    catalog_number: "Op. 67",
+    work_versions: [version],
+    listening_entries: [
+      {
+        id: "listen",
+        work_version_id: version.id,
+        attended_in_person: true,
+        rating: null,
+        listened_at: "2026-12-01",
+        notes: null,
+        created_at: "created",
+        updated_at: "updated",
+      },
+    ],
+  });
+  const empty = { albums: [], artists: [], genres: [], instruments: [] };
+  const delta = libraryDelta(empty, { ...empty, albums: [album] });
+
+  assert.equal(delta.works.saved[0].musical_key, "C minor");
+  assert.equal(delta.works.saved[0].catalog_number, "Op. 67");
+  assert.deepEqual(delta.work_versions.saved, [
+    { ...version, work_id: album.id },
+  ]);
+  assert.equal(delta.listening_entries.saved[0].work_id, album.id);
+  assert.equal(delta.listening_entries.saved[0].work_version_id, version.id);
+  assert.equal(delta.listening_entries.saved[0].attended_in_person, true);
 });
