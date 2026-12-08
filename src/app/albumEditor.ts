@@ -406,7 +406,7 @@ export class AlbumEditor {
 
     if (!title || !names.length) {
       status.textContent =
-        "Add an album title and primary artist before searching.";
+        "Add a work title and primary artist before searching.";
       return;
     }
 
@@ -539,8 +539,8 @@ export class AlbumEditor {
           class="album-details-form"
           aria-labelledby="album-details-title"
         >
-          <h3 id="album-details-title">Album details</h3>
-          ${field(/* HTML */ `Album title <span class="muted" aria-hidden="true">(required)</span>`, "title", album.title, { placeholder: "Enter album title", attributes: 'required maxlength="150"' })}
+          <h3 id="album-details-title">Work details</h3>
+          ${field(/* HTML */ `Work title <span class="muted" aria-hidden="true">(required)</span>`, "title", album.title, { placeholder: "Enter work title", attributes: 'required maxlength="150"' })}
           ${this.dependencies.pickers.artistPicker(album.artists ?? [])}
           <div class="field-grid">
             ${field("Release year", "year", album.releaseYear, { type: "number", placeholder: "e.g. 1997", attributes: 'min="1000" max="9999" step="1"' })}
@@ -580,7 +580,7 @@ export class AlbumEditor {
         <button type="button" class="button secondary" data-action="close">
           Cancel</button
         ><button type="submit" class="button primary">
-          ${isEdit ? "Save changes" : "Save album"}
+          ${isEdit ? "Save changes" : "Save work"}
         </button>
       </div>
     </form>`;
@@ -605,7 +605,7 @@ export class AlbumEditor {
     }
 
     const isEdit = mode === "edit";
-    const title = isEdit ? "Edit album" : "Create album";
+    const title = isEdit ? "Edit work" : "Create work";
 
     this.dependencies.dialog.show(
       title,
@@ -662,7 +662,7 @@ export class AlbumEditor {
       switch (parsed.error.issues[0].path[0]) {
         case "title":
           field = "title";
-          message = "Enter an album title.";
+          message = "Enter a work title.";
           break;
         default:
           field = "artwork";
@@ -689,7 +689,7 @@ export class AlbumEditor {
       )
     )
       return this.dependencies.dialog.formError(
-        "This MusicBrainz album is already in your library.",
+        "This MusicBrainz release is already linked to a work in your library.",
         form.querySelector<HTMLInputElement>("[name=title]")!,
       );
 
@@ -741,7 +741,7 @@ export class AlbumEditor {
 
     this.dependencies.persistence.finishSave(
       saved.id,
-      mode === "edit" ? "Album updated." : "Album added to your library.",
+      mode === "edit" ? "Work updated." : "Work added to your library.",
     );
   }
 
@@ -757,10 +757,7 @@ export class AlbumEditor {
     album.links = links;
     album.updatedAt = new Date().toISOString();
 
-    this.dependencies.persistence.finishSave(
-      album.id,
-      "Album music links updated.",
-    );
+    this.dependencies.persistence.finishSave(album.id, "Music links updated.");
   }
 
   public click(button: HTMLButtonElement, album?: Album): boolean {
@@ -832,7 +829,7 @@ export class AlbumEditor {
       case "delete-album":
         if (album)
           this.dependencies.dialog.show(
-            "Delete album?",
+            "Delete work?",
             /* HTML */ `<div class="dialog-body">
                 <p>
                   Delete <strong>${escapeHtml(album.title)}</strong> from your
@@ -850,7 +847,7 @@ export class AlbumEditor {
                   data-action="confirm-delete-album"
                   data-id="${escapeHtml(album.id)}"
                 >
-                  Delete album
+                  Delete work
                 </button>
               </div>`,
             '.dialog-footer [data-action="close"]',
@@ -868,10 +865,7 @@ export class AlbumEditor {
               (item) => item.id !== button.dataset.id,
             );
 
-          this.dependencies.persistence.finishCatalogSave(
-            "Album deleted.",
-            "#",
-          );
+          this.dependencies.persistence.finishCatalogSave("Work deleted.", "#");
         }
         break;
 

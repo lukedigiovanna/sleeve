@@ -293,8 +293,8 @@ export class AppRouter {
         class="empty route-empty"
       >
         ${icon("disc", 35)}
-        <h1 id="page-title">Album unavailable</h1>
-        <p>This album may have been added in another browser.</p>
+        <h1 id="page-title">Work unavailable</h1>
+        <p>This work may have been added in another browser.</p>
         <a class="button secondary" href="#">${icon("back")} Back to library</a>
       </div>`;
     } else {

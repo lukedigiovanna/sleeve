@@ -104,7 +104,7 @@ test("account image imports retain failed input, retry, and save owned URLs acro
     ),
   ).toContain("asset.webp");
 
-  await page.getByRole("button", { name: "Add album", exact: true }).click();
+  await page.getByRole("button", { name: "Add a work", exact: true }).click();
   await page.locator('[data-action="manual"]').click();
   await page.locator('[name="title"]').fill("New managed album");
   await page

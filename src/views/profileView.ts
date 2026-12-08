@@ -141,11 +141,11 @@ function renderChart(
               class="chart-column"
               role="listitem"
               tabindex="0"
-              aria-label="${escapeHtml(bin.label)}${stars ? " stars" : ""}: ${bin.count} albums"
+              aria-label="${escapeHtml(bin.label)}${stars ? " stars" : ""}: ${bin.count} ${bin.count === 1 ? "work" : "works"}"
             >
               <span class="chart-bar-space"
                 ><span class="chart-count"
-                  >${compact ? `${bin.label}: ${bin.count} albums` : bin.count}</span
+                  >${compact ? `${bin.label}: ${bin.count} ${bin.count === 1 ? "work" : "works"}` : bin.count}</span
                 ><span
                   class="chart-bar"
                   style="--height:${(bin.count / maximum) * 100}%"
@@ -167,7 +167,7 @@ export function renderProfileView(
 ): string {
   const stats = profileStatistics(library.albums, grouping);
   const metrics = [
-    ["Albums", stats.albums],
+    ["Works", stats.albums],
     ["Artists", stats.artists],
     ["Listens", stats.listens],
     [
@@ -211,12 +211,12 @@ export function renderProfileView(
         ${renderChart(stats.ratings, "Rating distribution", true)}
         <p class="profile-note">
           Unrated: ${stats.unrated}
-          albums${!stats.albums ? " · Add an album to start your catalog." : ""}
+          ${stats.unrated === 1 ? "work" : "works"}${!stats.albums ? " · Add a work to start your catalog." : ""}
         </p>
       </section>
       <section class="profile-panel" aria-labelledby="years-heading">
         <div class="profile-panel-heading">
-          <h2 id="years-heading">Albums by release year</h2>
+          <h2 id="years-heading">Works by release year</h2>
           <div
             class="profile-grouping"
             role="group"

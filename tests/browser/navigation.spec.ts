@@ -91,7 +91,7 @@ test("catalog routes retain titles, navigation sections, and history labels", as
     await page.evaluate(() => {
       location.hash = "#album/unavailable";
     });
-    await expect(page.locator("#page-title")).toHaveText("Album unavailable");
+    await expect(page.locator("#page-title")).toHaveText("Work unavailable");
     const back = page.locator("main [data-route-back]");
     await expect(back).toHaveText("Back to " + name);
     await expect(back).toHaveAttribute("href", hash);

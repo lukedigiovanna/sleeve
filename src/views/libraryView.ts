@@ -47,7 +47,7 @@ export function renderLibraryView(
     ${renderCatalogSearchRow({
       inputId: "library-query",
       label: "Search library",
-      placeholder: "Search albums",
+      placeholder: "Search works",
       query: state.query,
       filters: {
         content: renderLibraryFilters(state.filters, data),
@@ -88,22 +88,22 @@ export function updateLibrary(
 
   root.querySelector("#library-count")!.textContent =
     filtered.length === albums.length
-      ? `${filtered.length} ${filtered.length === 1 ? "album" : "albums"}`
-      : `${filtered.length} of ${albums.length} albums`;
+      ? `${filtered.length} ${filtered.length === 1 ? "work" : "works"}`
+      : `${filtered.length} of ${albums.length} works`;
   list.innerHTML = filtered.length
     ? renderAlbumGrid(filtered, state.layout)
     : /* HTML */ `<div class="empty">
         ${icon("disc", 35)}
-        <h3>${albums.length ? "No matching albums" : "Your shelf is empty"}</h3>
+        <h3>${albums.length ? "No matching works" : "Your shelf is empty"}</h3>
         <p>
-          ${albums.length ? "Try a different search or clear your filters." : "Add a record to start your listening journal."}
+          ${albums.length ? "Try a different search or clear your filters." : "Add a work to start your listening journal."}
         </p>
         <button
           class="button secondary"
           type="button"
           data-action="${albums.length ? "clear" : "add"}"
         >
-          ${albums.length ? "Clear filters" : "Add album"}
+          ${albums.length ? "Clear filters" : "Add a work"}
         </button>
       </div>`;
 }

@@ -49,9 +49,10 @@ test("header actions fit the viewport and retain accessible names", async ({
 
   await page.goto("/");
   await page.locator("#auth-demo").click();
+  await page.mouse.move(0, 0);
 
   const header = page.locator(".masthead");
-  const add = header.getByRole("button", { name: "Add album", exact: true });
+  const add = header.getByRole("button", { name: "Add a work", exact: true });
   const profile = header.getByRole("link", { name: "Profile", exact: true });
 
   const restingColor = await profile.evaluate(

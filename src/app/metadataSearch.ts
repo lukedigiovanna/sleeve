@@ -88,11 +88,11 @@ export class MetadataSearchController implements MetadataSearch {
     this.ops.clearDraftTarget();
     if (reset) this.searchQuery = "";
     this.ops.showDialog(
-      "Add an album",
+      "Add a work",
       /* HTML */ `<div class="dialog-body">
           <p class="dialog-intro">
-            Find an album on Wikipedia, paste an article URL, or enter the
-            details yourself.
+            Search Wikipedia for album metadata, paste an article URL, or enter
+            the details yourself.
           </p>
           <label class="search-field dialog-search"
             >${icon("search")}<span class="sr-only"
@@ -100,18 +100,18 @@ export class MetadataSearchController implements MetadataSearch {
             ><input
               id="catalog-query"
               type="search"
-              placeholder="Album, artist, or Wikipedia URL…"
+              placeholder="Title, artist, or Wikipedia URL…"
               value="${escapeHtml(this.searchQuery)}"
               autocomplete="off"
           /></label>
           <div class="search-results-heading">
-            <span>Album results</span
+            <span>Wikipedia results</span
             ><span id="catalog-count" aria-live="polite"></span>
           </div>
           <div id="catalog-results"></div>
         </div>
         <div class="dialog-footer search-footer">
-          <span>Can’t find your album?</span
+          <span>Can’t find your work?</span
           ><button type="button" class="button secondary" data-action="manual">
             ${icon("edit", 16)} Enter manually
           </button>
@@ -153,7 +153,7 @@ export class MetadataSearchController implements MetadataSearch {
       class="empty catalog-empty"
       role="status"
     >
-      <p>Finding album…</p>
+      <p>Searching Wikipedia…</p>
     </div>`;
     this.searchTimer = setTimeout(async () => {
       if (!this.isCurrent(version, container)) return;
@@ -180,7 +180,7 @@ export class MetadataSearchController implements MetadataSearch {
           class="empty catalog-empty"
           role="alert"
         >
-          <h3>Couldn’t find album</h3>
+          <h3>Couldn’t find a Wikipedia match</h3>
           <p>
             ${escapeHtml(error instanceof Error ? error.message : "Please try again.")}
           </p>
@@ -238,7 +238,7 @@ export class MetadataSearchController implements MetadataSearch {
 
     const version = ++this.searchVersion;
     container.setAttribute("aria-busy", "true");
-    count.textContent = "Importing album…";
+    count.textContent = "Importing metadata…";
 
     try {
       const album = importedAlbum(
@@ -295,7 +295,7 @@ export class MetadataSearchController implements MetadataSearch {
         : /* HTML */ `<div class="empty catalog-empty">
             ${icon("search", 25)}
             <h3>No matching releases</h3>
-            <p>Try another title or artist, or add this album manually.</p>
+            <p>Try another title or artist, or add the work manually.</p>
           </div>`;
   }
 

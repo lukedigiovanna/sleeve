@@ -22,7 +22,7 @@ interface NoteQuery {
 
 const typeIcons = {
   artist: ["people", "Artist"],
-  album: ["disc", "Album"],
+  album: ["disc", "Work"],
   instrument: ["music", "Instrument"],
   genre: ["bars", "Genre"],
 } as const;

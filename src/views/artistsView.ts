@@ -156,7 +156,7 @@ function renderArtistRow(item: Artist, count: number): string {
         >
       </span>
       <span class="catalog-row-count"
-        >${count} ${count === 1 ? "album" : "albums"}</span
+        >${count} ${count === 1 ? "work" : "works"}</span
       >
       ${icon("chevron", 16)}
     </a>
@@ -166,7 +166,7 @@ function renderArtistRow(item: Artist, count: number): string {
 function renderArtistEmpty(hasItems: boolean): string {
   return /* HTML */ `<div class="empty">
     <h2>${hasItems ? "No matching artists" : "Start your artist catalog"}</h2>
-    <p>Add an artist here or while editing an album.</p>
+    <p>Add an artist here or while editing a work.</p>
     ${hasItems ? /* HTML */ `<button class="button secondary" data-action="clear-artist-filters">Clear filters</button>` : ""}
   </div>`;
 }
@@ -221,7 +221,7 @@ export function renderArtistAlbums(
   if (used.length) return renderAlbumGrid(used, layout);
 
   return /* HTML */ `<div class="empty detail-empty">
-    <p>This artist has no albums. Would you like to delete it?</p>
+    <p>This artist has no works. Would you like to delete it?</p>
     <button
       type="button"
       class="button secondary danger"
@@ -255,11 +255,11 @@ export function renderArtistDetail(
               ? /* HTML */ `<a
                   class="artist-country-link artist-link-icon"
                   href="${e(libraryUrl({ filters: { country: { ids: [country.id] } } }))}"
-                  aria-label="Browse albums by artists from ${e(country.name)}"
+                  aria-label="Browse works by artists from ${e(country.name)}"
                 >
                   ${countryFlag(country)}
                   <span class="artist-link-label" aria-hidden="true">
-                    Browse albums from ${e(country.name)}
+                    Browse works from ${e(country.name)}
                   </span>
                 </a>`
               : ""
@@ -267,7 +267,7 @@ export function renderArtistDetail(
           ${country && links ? /* HTML */ `<span class="muted" aria-hidden="true">·</span>` : ""}
           ${links}
         </div>
-        ${renderLayoutToggle(layout, "Albums layout", "artist-layout")}
+        ${renderLayoutToggle(layout, "Works layout", "artist-layout")}
       </div>
       <button
         type="button"
@@ -279,7 +279,7 @@ export function renderArtistDetail(
         ${icon("edit", 19)}
       </button>
     </header>
-    <section class="instrument-albums" aria-label="Albums" data-artist-albums>
+    <section class="instrument-albums" aria-label="Works" data-artist-albums>
       ${renderArtistAlbums(item, albums, layout)}
     </section>
   </section>`;

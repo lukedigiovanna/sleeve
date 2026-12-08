@@ -52,7 +52,7 @@ test("profile charts, grouping, and return navigation", async ({ page }) => {
   const firstYear = yearChart.getByRole("listitem").first();
   await firstYear.focus();
   await expect(firstYear.locator(".chart-count")).toBeVisible();
-  await expect(firstYear).toHaveAccessibleName(/\d{4}: \d+ albums/);
+  await expect(firstYear).toHaveAccessibleName(/\d{4}: \d+ works?/);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,
@@ -138,7 +138,7 @@ test("histogram links replace filters and survive refresh and history navigation
     );
     const bar = bars.nth(index);
     const label = (await bar.getAttribute("aria-label"))!;
-    const count = Number(label.match(/: (\d+) albums/)![1]);
+    const count = Number(label.match(/: (\d+) works?/)![1]);
     const href = (await bar.getAttribute("href"))!;
     await bar.focus();
     await page.keyboard.press("Enter");
