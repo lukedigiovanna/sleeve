@@ -172,7 +172,7 @@ export function renderHeader(): string {
           class="button top-add"
           data-action="add"
           id="top-add"
-          aria-label="Add album"
+          aria-label="Add a work"
         >
           <span id="add-icon"></span>
         </button>

@@ -57,7 +57,7 @@ function renderChoices(
 }
 
 function choiceUnit(scope: BrowseScope, count: number): string {
-  const unit = scope === "library" ? "album" : scope;
+  const unit = scope === "library" ? "work" : scope;
   return count === 1 ? unit : `${unit}s`;
 }
 

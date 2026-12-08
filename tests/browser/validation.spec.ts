@@ -22,7 +22,7 @@ test("album validation preserves first-error focus and editable values through r
     .fill("ftp://example.com/record");
   await page.locator('[name="linkLabel"]').last().fill("Kept label");
   await page.locator('#album-form button[type="submit"]').click();
-  await expect(page.locator("#form-error")).toHaveText("Enter an album title.");
+  await expect(page.locator("#form-error")).toHaveText("Enter a work title.");
   await expect(page.locator('[name="title"]')).toBeFocused();
 
   await page.locator('[name="title"]').fill("  Validation retry  ");

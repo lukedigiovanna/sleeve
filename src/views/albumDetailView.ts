@@ -238,8 +238,8 @@ export function renderAlbumDetailView(
         type="button"
         class="button album-edit"
         data-action="edit"
-        aria-label="Edit album"
-        title="Edit album"
+        aria-label="Edit work"
+        title="Edit work"
       >
         ${icon("edit", 19)}
       </button>
@@ -300,7 +300,7 @@ export function renderAlbumDetailView(
     </div>
     <div class="album-footer">
       <button type="button" class="button secondary" data-action="delete-album">
-        Delete album
+        Delete work
       </button>
     </div>
   </div>`;

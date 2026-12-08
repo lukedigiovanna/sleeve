@@ -84,14 +84,14 @@ export function renderCatalogSummary(
     return /* HTML */ `<span class="catalog-stats"
       ><span
         ><strong>${stats.count}</strong
-        ><small>${stats.count === 1 ? "album" : "albums"}</small></span
+        ><small>${stats.count === 1 ? "work" : "works"}</small></span
       ></span
     >`;
   return /* HTML */ `<span class="catalog-stats"
     ><span
       ><strong>${stats.count}</strong
-      ><small>${stats.count === 1 ? "album" : "albums"}</small></span
-    ><span title="Average of the latest rating for each rated album"
+      ><small>${stats.count === 1 ? "work" : "works"}</small></span
+    ><span title="Average of the latest rating for each rated work"
       ><strong
         >${stats.average === null ? "Unrated" : `★ ${stats.average.toFixed(1)}`}</strong
       ><small

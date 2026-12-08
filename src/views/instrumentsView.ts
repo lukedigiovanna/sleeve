@@ -155,7 +155,7 @@ function renderInstrumentRow(item: Instrument, count: number): string {
         >
       </span>
       <span class="catalog-row-count"
-        >${count} ${count === 1 ? "album" : "albums"}</span
+        >${count} ${count === 1 ? "work" : "works"}</span
       >
       ${icon("chevron", 16)}
     </a>
@@ -168,7 +168,7 @@ function renderInstrumentEmpty(hasItems: boolean): string {
       ${hasItems ? "No matching instruments" : "Start your instrument catalog"}
     </h2>
     <p>
-      ${hasItems ? "Try another search or adjust your filters." : "Add an instrument here or while editing an album."}
+      ${hasItems ? "Try another search or adjust your filters." : "Add an instrument here or while editing a work."}
     </p>
     ${hasItems ? /* HTML */ `<button type="button" class="button secondary" data-action="clear-instrument-filters">Clear filters</button>` : ""}
   </div>`;
@@ -211,14 +211,14 @@ export function renderInstrumentDetail(
       aria-labelledby="instrument-albums-title"
     >
       <div class="detail-heading">
-        <h2 id="instrument-albums-title">Albums featuring this instrument</h2>
+        <h2 id="instrument-albums-title">Works featuring this instrument</h2>
         <span class="count-pill">${used.length}</span>
       </div>
       ${
         used.length
           ? renderAlbumGrid(used)
           : /* HTML */ `<div class="empty detail-empty">
-              <h3>No albums feature this instrument yet</h3>
+              <h3>No works feature this instrument yet</h3>
               <p>
                 This instrument stays in your catalog until you add it to an
                 album or delete it.
@@ -236,7 +236,7 @@ export function renderInstrumentDetail(
         Delete instrument
       </button>
       <p id="instrument-delete-help" class="muted">
-        ${used.length ? "Remove this instrument from its albums before deleting it." : "Unused instruments can be deleted from your catalog."}
+        ${used.length ? "Remove this instrument from its works before deleting it." : "Unused instruments can be deleted from your catalog."}
       </p>
     </div>
   </section>`;

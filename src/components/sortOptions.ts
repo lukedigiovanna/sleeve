@@ -17,19 +17,19 @@ export function isCatalogSort(value: string): value is CatalogSort {
 }
 
 const sortLabels = {
-  albums: "Most albums",
+  albums: "Most works",
   rating: "Highest rated",
   recent: "Recently logged",
   updated: "Recently updated",
   name: "Name",
-  title: "Album title",
+  title: "Work title",
   year: "Release year",
 };
 
 const librarySortLabels = {
   recent: "Last logged",
   created: "Date added",
-  title: "Album title",
+  title: "Work title",
   rating: "Rating",
   year: "Release year",
 };
@@ -39,7 +39,7 @@ export type LibrarySort = keyof typeof librarySortLabels;
 const sharedCatalogBrowseSortLabels = {
   recent: "Last logged",
   name: "Alphabetical",
-  count: "Album count",
+  count: "Work count",
 };
 const instrumentBrowseSortLabels = {
   updated: "Last updated",
@@ -117,7 +117,7 @@ export function renderSortDropdown<Category extends string>(
   selected: SortSelection<Category> | null,
 ): string {
   const label =
-    options.scope === "library" ? "Sort albums" : `Sort ${options.scope}s`;
+    options.scope === "library" ? "Sort works" : `Sort ${options.scope}s`;
   return /* HTML */ `<details class="library-sort-dropdown">
     <summary class="button secondary library-sort" aria-label="${label}">
       ${icon("sort", 18)}<span class="library-sort-text">Sort</span>

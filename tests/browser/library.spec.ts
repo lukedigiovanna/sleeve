@@ -45,11 +45,11 @@ test("catalog album views keep compact layout toggles beside metadata", async ({
       );
       if (isArtist) {
         await expect(
-          page.getByRole("heading", { name: "Albums", exact: true }),
+          page.getByRole("heading", { name: "Works", exact: true }),
         ).toHaveCount(0);
         const profile = await toolbar.boundingBox();
         const albums = await page
-          .getByRole("region", { name: "Albums", exact: true })
+          .getByRole("region", { name: "Works", exact: true })
           .boundingBox();
         expect(albums!.y - (profile!.y + profile!.height)).toBeCloseTo(12, 0);
       } else {
@@ -136,7 +136,7 @@ test("browse tabs share heading and toolbar spacing with flat results", async ({
     await expect(discover.locator("svg")).toBeVisible();
     const albumCount = page.locator("#library-count");
     await expect(albumCount).toBeVisible();
-    await expect(albumCount).toHaveText(/^\d+ albums$/);
+    await expect(albumCount).toHaveText(/^\d+ works$/);
     const countStyle = (selector: string) =>
       page.locator(selector).evaluate((element) => {
         const style = getComputedStyle(element);
@@ -358,7 +358,7 @@ test("sort categories cycle both directions and off, replacing the active catego
 test("unrated albums show a label in list view and omit the detail rating", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Add album", exact: true }).click();
+  await page.getByRole("button", { name: "Add a work", exact: true }).click();
   await page.locator('[data-action="manual"]').click();
   await page.locator('[name="title"]').fill("Unrated stars experiment");
   await page.locator('#album-form button[type="submit"]').click();
@@ -516,10 +516,14 @@ test("listening note smart links survive drafts and open catalog pages", async (
   const source = mockAlbums[0];
   const related = mockAlbums[1];
   const references = [
-    { type: "Artist", label: related.artists[0].name },
-    { type: "Album", label: related.title },
-    { type: "Instrument", label: source.instruments[0].name },
-    { type: "Genre", label: source.genres[0].name },
+    { type: "Artist", route: "artist", label: related.artists[0].name },
+    { type: "Work", route: "album", label: related.title },
+    {
+      type: "Instrument",
+      route: "instrument",
+      label: source.instruments[0].name,
+    },
+    { type: "Genre", route: "genre", label: source.genres[0].name },
   ];
 
   await openAlbum(page);
@@ -563,12 +567,9 @@ test("listening note smart links survive drafts and open catalog pages", async (
   expect(await card.locator(".listen-notes").textContent()).toMatch(
     /\nA second line\.$/,
   );
-  for (const { type, label } of references) {
+  for (const { route, label } of references) {
     const link = card.getByRole("link", { name: label, exact: true });
-    await expect(link).toHaveAttribute(
-      "href",
-      new RegExp(`^#${type.toLowerCase()}/`),
-    );
+    await expect(link).toHaveAttribute("href", new RegExp(`^#${route}/`));
     await expect(link).toHaveCSS("font-weight", "700");
     await expect(link).toHaveCSS("text-decoration-line", "none");
   }
@@ -701,7 +702,7 @@ test("listening draft status appears on hover or tap", async ({
 test("note-only listens survive reload and preserve the latest rating", async ({
   page,
 }) => {
-  await page.getByRole("button", { name: "Add album", exact: true }).click();
+  await page.getByRole("button", { name: "Add a work", exact: true }).click();
   await page.locator('[data-action="manual"]').click();
   await page.locator('[name="title"]').fill("Notes-only regression album");
   await page.locator('#album-form button[type="submit"]').click();
@@ -767,12 +768,12 @@ test("create album marks the required title and shows draft status after editing
   page,
   isMobile,
 }) => {
-  await page.getByRole("button", { name: "Add album", exact: true }).click();
+  await page.getByRole("button", { name: "Add a work", exact: true }).click();
   await page.locator('[data-action="manual"]').click();
   const form = page.locator("#album-form");
-  const details = form.getByRole("region", { name: "Album details" });
+  const details = form.getByRole("region", { name: "Work details" });
   const title = details.getByRole("textbox", {
-    name: "Album title",
+    name: "Work title",
     exact: true,
   });
   const heading = page.locator("#editor .dialog-heading");
@@ -781,13 +782,13 @@ test("create album marks the required title and shows draft status after editing
   const links = form.getByRole("region", { name: "Music links" });
 
   await expect(title).toHaveAttribute("required", "");
-  await expect(title.locator("..")).toContainText("Album title (required)");
+  await expect(title.locator("..")).toContainText("Work title (required)");
   await expect(form.getByText("(optional)", { exact: false })).toHaveCount(0);
   await expect(
     form.getByRole("button", { name: "Search Apple Music" }),
   ).toHaveCount(0);
   for (const [name, placeholder] of Object.entries({
-    title: "Enter album title",
+    title: "Enter work title",
     year: "e.g. 1997",
     label: "Enter record label",
     artwork: "https://…",
@@ -1364,12 +1365,12 @@ test("artist countries link to a shareable Library filter with collaboration mat
   await alphabetical.click();
   await expect(alphabetical).toHaveAccessibleName("Alphabetical, off");
   await expect(names.first()).toHaveText("Country test artist");
-  const albumCount = page.getByRole("button", { name: /^Album count,/ });
+  const albumCount = page.getByRole("button", { name: /^Work count,/ });
   await albumCount.click();
-  await expect(albumCount).toHaveAccessibleName("Album count, ascending");
+  await expect(albumCount).toHaveAccessibleName("Work count, ascending");
   await expect(names.first()).toHaveText("Country test extra");
   await albumCount.click();
-  await expect(albumCount).toHaveAccessibleName("Album count, descending");
+  await expect(albumCount).toHaveAccessibleName("Work count, descending");
   await expect(names.first()).toHaveText("Country test collaborator");
   await page.getByRole("button", { name: "Last logged, off" }).click();
   await expect(names.last()).toHaveText("Country test extra");
@@ -1400,23 +1401,23 @@ test("artist countries link to a shareable Library filter with collaboration mat
     name: /Country test collaborator/,
   });
   await expect(
-    collaborator.getByText("2 albums", { exact: true }),
+    collaborator.getByText("2 works", { exact: true }),
   ).toBeVisible();
   await expect(
     page
       .getByRole("link", { name: /Country test extra/ })
-      .getByText("0 albums", { exact: true }),
+      .getByText("0 works", { exact: true }),
   ).toBeVisible();
   const row = await collaborator.boundingBox();
   expect(row?.height).toBeLessThanOrEqual(56);
   await collaborator.click();
   const countryLink = page.getByRole("link", {
-    name: "Browse albums by artists from Taiwan",
+    name: "Browse works by artists from Taiwan",
   });
   await expect(countryLink.locator(".country-flag")).toBeVisible();
   await countryLink.click();
   await expect(page).toHaveURL(/#library\?country=TW$/);
-  await expect(page.locator("#library-count")).toHaveText("2 of 3 albums");
+  await expect(page.locator("#library-count")).toHaveText("2 of 3 works");
   await expect(
     page.getByRole("button", { name: "Remove Country filter" }),
   ).toHaveText("Taiwan");
@@ -1426,13 +1427,13 @@ test("artist countries link to a shareable Library filter with collaboration mat
     name: "Country suggestions",
   });
   await countries.getByRole("button", { name: "Add Japan" }).click();
-  await expect(page.locator("#library-count")).toHaveText("2 of 3 albums");
+  await expect(page.locator("#library-count")).toHaveText("2 of 3 works");
   await expect(page).toHaveURL(/country=TW&country=JP$/);
 
   await reloadDemo(page);
-  await expect(page.locator("#library-count")).toHaveText("2 of 3 albums");
+  await expect(page.locator("#library-count")).toHaveText("2 of 3 works");
   await page.getByRole("button", { name: "Remove Country filter" }).click();
-  await expect(page.locator("#library-count")).toHaveText("3 albums");
+  await expect(page.locator("#library-count")).toHaveText("3 works");
 });
 
 test("album artwork URL aligns with its preview and restores it from draft", async ({
@@ -1488,7 +1489,7 @@ test("instrument rows sort by usage and filter by category", async ({
   ).toBe(42);
 
   await page.locator('summary[aria-label="Sort instruments"]').click();
-  const count = page.getByRole("button", { name: "Album count, descending" });
+  const count = page.getByRole("button", { name: "Work count, descending" });
   await expect(count).toBeVisible();
   await page.getByRole("button", { name: "Alphabetical, off" }).click();
   const names = await rows.locator(".catalog-row-name").allTextContents();
@@ -1579,7 +1580,7 @@ test("catalog artist and instrument editors validate and retain details", async 
   await expect(countryField).toHaveValue("");
   await page.locator('#catalog-artist-form button[type="submit"]').click();
   await expect(
-    page.getByRole("link", { name: /Browse albums by artists from/ }),
+    page.getByRole("link", { name: /Browse works by artists from/ }),
   ).toHaveCount(0);
   const savedArtist = await page.evaluate(() => {
     const snapshot = JSON.parse(localStorage.getItem("sleeve-demo-v1")!);
@@ -1621,7 +1622,7 @@ test("artists without album credits can be deleted from their detail page", asyn
   await page.goto("/#artists");
   await page
     .locator(".artist-catalog-row")
-    .filter({ hasText: /\b[1-9]\d* albums?\b/ })
+    .filter({ hasText: /\b[1-9]\d* works?\b/ })
     .first()
     .click();
   await expect(
@@ -1635,7 +1636,7 @@ test("artists without album credits can be deleted from their detail page", asyn
     .fill("Unused artist");
   await page.getByRole("button", { name: "Save artist" }).click();
   await expect(page.locator("#page-title")).toHaveText("Unused artist");
-  await expect(page.getByText("No albums yet")).toHaveCount(0);
+  await expect(page.getByText("No works yet")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Edit artist" }).click();
   const editor = page.getByRole("dialog", { name: "Edit artist" });
@@ -2149,7 +2150,7 @@ test("vinyl collection and wishlist filters follow saved status and clear correc
       await expect(page.locator("#library-count")).toContainText("1 of");
       await filters.locator("summary").click();
       await page.locator("#library-query").fill("no-such-vinyl-title");
-      await expect(results).toContainText("No matching albums");
+      await expect(results).toContainText("No matching works");
       await page
         .getByRole("button", { name: "Clear filters", exact: true })
         .click();
@@ -2164,7 +2165,7 @@ test("vinyl collection and wishlist filters follow saved status and clear correc
         )
         .check();
     }
-    await expect(results).toContainText("No matching albums");
+    await expect(results).toContainText("No matching works");
     await page.goto("/" + albumHash);
     await expect(page.locator("#page-title")).toHaveText(title!);
   }
@@ -2388,7 +2389,7 @@ test("artist links survive drafts and can be edited and removed", async ({
     await page.keyboard.press("Tab");
     await expect(
       page.getByRole("link", {
-        name: "Browse albums by artists from United States",
+        name: "Browse works by artists from United States",
       }),
     ).toBeFocused();
     await page.keyboard.press("Tab");
@@ -2402,16 +2403,14 @@ test("artist links survive drafts and can be edited and removed", async ({
   ).toHaveAttribute("href", appleMusic);
 
   const countryFlag = page.getByRole("link", {
-    name: "Browse albums by artists from United States",
+    name: "Browse works by artists from United States",
   });
   await expect(countryFlag).toHaveAttribute("href", "#library?country=US");
   await expect(countryFlag.locator("img")).toHaveAttribute(
     "src",
     "/flags/us.svg",
   );
-  const countryLabel = countryFlag.getByText(
-    "Browse albums from United States",
-  );
+  const countryLabel = countryFlag.getByText("Browse works from United States");
   await expect(countryLabel).toBeHidden();
   if (!isMobile) {
     await page.keyboard.press("Shift+Tab");
@@ -2425,7 +2424,7 @@ test("artist links survive drafts and can be edited and removed", async ({
   await expect(divider).toBeVisible();
   const portraitImage = await photoButton.locator("img").elementHandle();
   const flagImage = await countryFlag.locator("img").elementHandle();
-  const layoutToggle = header.getByRole("group", { name: "Albums layout" });
+  const layoutToggle = header.getByRole("group", { name: "Works layout" });
   for (const name of ["Grid view", "List view"]) {
     const layoutButton = layoutToggle.getByRole("button", { name });
     await layoutButton.click();

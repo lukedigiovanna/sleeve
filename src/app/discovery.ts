@@ -49,7 +49,7 @@ export function createDiscovery({
     editor.querySelector<HTMLTextAreaElement>("#discovery-preview")!.value =
       prompt;
     editor.querySelector("#discovery-summary")!.textContent =
-      `Using ${result.contextCount} albums for taste context`;
+      `Using ${result.contextCount} works for taste context`;
   }
   function manualCopy() {
     if (!editor.querySelector("#discovery-panel")) return;

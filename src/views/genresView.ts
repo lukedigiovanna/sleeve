@@ -7,7 +7,7 @@ import { genrePaths, genreUrl, includesGenre } from "../app/genres";
 import { renderAlbumListHeading } from "../components/albumListHeading";
 import { renderAlbumGrid } from "../components/albumGrid";
 function genreAlbumCount(count: number): string {
-  return `${count} ${count === 1 ? "album" : "albums"}`;
+  return `${count} ${count === 1 ? "work" : "works"}`;
 }
 
 function renderGenreLeaf(genre: Genre, count: number): string {
@@ -141,7 +141,7 @@ export function renderGenresView(
         query || alphabetical || unused
           ? renderAlphabeticalGenres(results, genres, counts)
           : renderGenreTree(null, genres, counts)
-      }${!results.length ? /* HTML */ `<p class="muted">No matching genres. Add one here or while editing an album.</p>` : ""}
+      }${!results.length ? /* HTML */ `<p class="muted">No matching genres. Add one here or while editing a work.</p>` : ""}
     </div>
   </section>`;
 }
@@ -212,8 +212,8 @@ export function renderGenreDetail(
         : ""
     }
     <section class="genre-albums" aria-labelledby="genre-albums-title">
-      ${renderAlbumListHeading("Albums", layout, "genre-layout", { id: "genre-albums-title", count: used.length })}
-      ${used.length ? renderAlbumGrid(used, layout) : /* HTML */ `<p>No albums yet.</p>`}
+      ${renderAlbumListHeading("Works", layout, "genre-layout", { id: "genre-albums-title", count: used.length })}
+      ${used.length ? renderAlbumGrid(used, layout) : /* HTML */ `<p>No works yet.</p>`}
     </section>
     <div class="instrument-delete">
       <button
