@@ -15,6 +15,8 @@ export const albumSubmissionSchema = z.object({
   // Native number constraints handle range/step feedback before submission.
   year: z.string().transform((value) => Number(value) || null),
   label: z.string(),
+  musicalKey: z.string(),
+  catalogNumber: z.string(),
 });
 export const musicLinkSubmissionSchema = z.object({
   url: httpUrlSchema,

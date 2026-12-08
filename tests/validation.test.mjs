@@ -82,6 +82,8 @@ test("form schemas retain HTTP(S), credential rejection, blank and numeric conve
       artwork: "",
       year,
       label: "",
+      musicalKey: "",
+      catalogNumber: "",
     });
     assert.equal(result.year, expected);
     assert.equal(result.label, "");
@@ -91,6 +93,8 @@ test("form schemas retain HTTP(S), credential rejection, blank and numeric conve
     artwork: "invalid",
     year: "",
     label: "",
+    musicalKey: "",
+    catalogNumber: "",
   });
   assert.equal(result.success, false);
   assert.deepEqual(

@@ -80,6 +80,7 @@ export function createLibraryState(
     },
     async save(): Promise<SaveResult> {
       if (!initial) {
+        revision++;
         return {
           status: saveAlbums(
             data.albums,

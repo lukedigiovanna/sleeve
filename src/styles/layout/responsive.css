@@ -80,11 +80,6 @@
     line-height: 1.5;
     overflow-wrap: anywhere;
   }
-  .album-hero .detail-meta {
-    margin-top: 6px;
-    line-height: 1.5;
-    overflow-wrap: anywhere;
-  }
   .album-hero .detail-genres {
     justify-content: center;
   }

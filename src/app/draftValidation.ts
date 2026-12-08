@@ -68,6 +68,8 @@ const albumSchema = z.looseObject({
   updatedAt: z.string(),
   sourceId: z.string().optional(),
   recordLabel: z.string().optional(),
+  musicalKey: z.string().nullish(),
+  catalogNumber: z.string().nullish(),
   vinylStatus: z.enum(vinylStatuses).nullish(),
   genreSuggestions: z.array(suggestionSchema).optional(),
   instrumentSuggestions: z.array(suggestionSchema).optional(),

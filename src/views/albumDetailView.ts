@@ -13,6 +13,7 @@ import {
   cover,
   latestRatedListen,
   orderedListens,
+  workMetadata,
 } from "../components/presentation";
 import { escapeHtml } from "../components/html";
 import { instrumentUrl } from "../app/instruments";
@@ -209,6 +210,8 @@ export function renderAlbumDetailView(
   const additionalArtists = credits.filter(
     (artist) => artist.role !== "primary",
   );
+  const metadata = workMetadata(album);
+
   return /* HTML */ `<div class="detail">
     <a class="back-link" href="#">${icon("back", 17)} Back to library</a>
     <section class="album-hero" aria-labelledby="page-title">
@@ -279,6 +282,16 @@ export function renderAlbumDetailView(
         </section>
       </div>
       <div class="album-sidebar">
+        ${
+          metadata
+            ? /* HTML */ `<section aria-labelledby="work-details-title">
+                <div class="detail-heading">
+                  <h2 id="work-details-title">Work details</h2>
+                </div>
+                <p class="detail-meta">${escapeHtml(metadata)}</p>
+              </section>`
+            : ""
+        }
         ${renderAdditionalCredits(additionalArtists)}
         ${renderFeaturedInstruments(album.instruments)}
         <section aria-labelledby="links-title">
