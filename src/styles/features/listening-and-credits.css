@@ -35,6 +35,34 @@ button.listen-row {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.listen-context {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.listen-attendance {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 24px;
+  margin-top: 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.listen-attendance input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+#listen-form .select-wrap {
+  min-height: 39px;
+}
+#listen-form .select-wrap select {
+  padding-block: 8px;
+  font-weight: 450;
+}
 button.listen-row:focus-visible {
   outline-offset: -2px;
 }
@@ -62,17 +90,18 @@ button.listen-row:is(:active, :focus-visible) {
 
 .artist-credit-row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 100px 32px 32px;
+  --artist-role-width: 86px;
+  grid-template-columns: minmax(0, 1fr) var(--artist-role-width) 32px 32px;
   align-items: center;
   gap: 6px;
   padding: 4px 0;
   border-bottom: 1px solid var(--line-soft);
 }
+#artist-selected > .artist-credit-row:first-child {
+  padding-top: 2px;
+}
 .artist-credit-row strong {
   overflow-wrap: anywhere;
-}
-.artist-credit-row .field {
-  margin: 0;
 }
 .artist-credit-row .icon-button,
 .genre-credit-row .icon-button {
@@ -80,8 +109,16 @@ button.listen-row:is(:active, :focus-visible) {
   min-height: 32px;
   padding: 4px;
 }
-.artist-credit-row select {
-  width: 100%;
+.artist-credit-row .select-wrap {
+  min-height: 28px;
+}
+.artist-credit-row .select-wrap select {
+  padding: 3px 20px 3px 6px;
+  font-size: 12px;
+  font-weight: 450;
+}
+.artist-credit-row .select-wrap .icon {
+  right: 5px;
 }
 .artist-role-label {
   font-size: 12px;
@@ -98,22 +135,12 @@ button.listen-row:is(:active, :focus-visible) {
 
 @media (max-width: 480px) {
   .artist-credit-row {
-    grid-template-columns: minmax(0, 1fr) 100px 32px 32px;
     gap: 4px;
   }
 }
-.artist-credit-row select {
-  min-height: 32px;
-  padding: 4px 8px;
-  border: 1px solid var(--color-border);
-  border-radius: 6px;
-  background: var(--color-surface);
-  color: var(--ink);
-  font-size: 13px;
-}
 @media (pointer: coarse) {
   .artist-credit-row {
-    grid-template-columns: minmax(0, 1fr) 100px 44px 44px;
+    grid-template-columns: minmax(0, 1fr) var(--artist-role-width) 44px 44px;
   }
   .artist-credit-row .icon-button,
   .genre-credit-row .icon-button {

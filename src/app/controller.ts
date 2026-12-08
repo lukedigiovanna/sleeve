@@ -32,6 +32,7 @@ import { GenreFeature } from "./genreFeature";
 import { ArtistFeature } from "./artistFeature";
 import { AlbumEditor } from "./albumEditor";
 import { createListening, type Listening } from "./listening";
+import { WorkVersionEditor } from "./workVersionEditor";
 
 function vinylSaveMessage(
   result: SaveResult,
@@ -94,6 +95,7 @@ export class AppController {
   private readonly discovery: Discovery;
   private readonly drafts: EditorDrafts;
   private readonly listening: Listening;
+  private readonly workVersionEditor: WorkVersionEditor;
   private readonly artistFeature: ArtistFeature;
   private readonly genreFeature: GenreFeature;
   private readonly instrumentFeature: InstrumentFeature;
@@ -213,6 +215,14 @@ export class AppController {
       showDialog: (...args) => this.dialog.showDialog(...args),
       beginDraft: (target) => this.drafts.beginDraft(target),
       library: () => this.library.data,
+      finishSave: (id, message) => this.persistence.finishSave(id, message),
+      formError: editorDialog.formError,
+    });
+
+    this.workVersionEditor = new WorkVersionEditor({
+      dialog: editorDialog,
+      beginDraft: (target) => this.drafts.beginDraft(target),
+      works: () => this.library.data.albums,
       finishSave: (id, message) => this.persistence.finishSave(id, message),
     });
 
@@ -446,6 +456,7 @@ export class AppController {
     if (this.instrumentFeature.click(button, album)) return;
     if (
       this.metadataSearch.click(button) ||
+      this.workVersionEditor.click(button, album) ||
       this.listening.click(button, album) ||
       this.albumEditor.click(button, album)
     )
@@ -557,6 +568,10 @@ export class AppController {
         event.preventDefault();
         this.listening.saveListenForm(form);
         break;
+      case "work-version-form":
+        event.preventDefault();
+        this.workVersionEditor.submit(form);
+        break;
     }
   }
 
@@ -602,12 +617,14 @@ export class AppController {
     const catalog = this.draftCatalog(target.kind);
     const existing = catalog.find((value) => value.id === item?.id);
     const requiresExisting =
-      ["listen", "instruments"].includes(target.kind) ||
+      ["listen", "instruments", "version"].includes(target.kind) ||
       (target.kind === "album" &&
         (target.mode === "edit" || target.mode === "links")) ||
       (["artist", "genre", "instrument"].includes(target.kind) && !!item?.id);
     const existingAlbum =
-      target.kind === "listen" || target.kind === "instruments"
+      target.kind === "listen" ||
+      target.kind === "instruments" ||
+      target.kind === "version"
         ? this.library.data.albums.find((album) => album.id === item?.id)
         : undefined;
     const entryMissing =
@@ -617,7 +634,14 @@ export class AppController {
         (entry) => entry.id === target.entry?.id,
       );
 
-    if (requiresExisting && (!existing || entryMissing)) {
+    const version =
+      target.kind === "version"
+        ? existingAlbum?.versions?.find((item) => item.id === target.versionId)
+        : undefined;
+    const versionMissing =
+      target.kind === "version" && target.versionId && !version;
+
+    if (requiresExisting && (!existing || entryMissing || versionMissing)) {
       if (
         window.confirm(
           "The item for this draft was deleted. Discard the draft?",
@@ -664,6 +688,10 @@ export class AppController {
         case "listen":
           if (existingAlbum)
             this.listening.openListen(existingAlbum, target.entry);
+          break;
+        case "version":
+          if (existingAlbum)
+            this.workVersionEditor.open(existingAlbum, version);
           break;
       }
       this.artistFeature.restorePicker({

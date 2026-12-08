@@ -229,11 +229,11 @@ export class ArtistFeature {
         (item, index) =>
           /* HTML */ `<div class="artist-credit-row">
             <strong>${escapeHtml(item.name)}</strong
-            ><label class="field"
+            ><label class="select-wrap"
               ><span class="sr-only">Role for ${escapeHtml(item.name)}</span
               ><select data-artist-role="${escapeHtml(item.id)}">
-                ${artistRoles.map((role) => /* HTML */ `<option value="${role}" ${item.role === role ? "selected" : ""}>${roleLabel(role)}</option>`).join("")}
-              </select></label
+                ${artistRoles.map((role) => /* HTML */ `<option value="${role}" ${item.role === role ? "selected" : ""}>${roleLabel(role)}</option>`).join("")}</select
+              >${icon("down", 12)}</label
             ><button
               type="button"
               class="icon-button"

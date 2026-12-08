@@ -409,6 +409,9 @@ test("album fields and music links survive save and reload", async ({
 }) => {
   await openAlbum(page);
   await page.locator('[data-action="edit"]').click();
+  const artistRole = page.locator("#artist-selected select").first();
+  await expect(artistRole).toHaveCSS("appearance", "none");
+  await expect(artistRole.locator("..")).toHaveCSS("min-height", "28px");
   await page.locator('[name="title"]').fill('Regression "album" & friends');
   await page.locator('[name="label"]').fill("Test label");
   await page.getByRole("textbox", { name: "Musical key" }).fill("D minor");
@@ -537,6 +540,102 @@ test("album artwork actions offer the preferred listening link", async ({
   await expect(shortcut).toHaveCount(0);
   expect((await vinyl.boundingBox())!.x).toBe(vinylBounds.x);
   await expect(page.locator(".album-sleeve .cover")).toBeVisible();
+});
+
+test("work versions can be saved, attached to a listen, renamed, and deleted", async ({
+  page,
+}) => {
+  await openAlbum(page);
+  const workUrl = page.url();
+  const versions = page.getByRole("region", { name: "Versions" });
+  const editor = page.locator("#editor");
+  await versions.getByRole("button", { name: "Add a version" }).click();
+  await expect(editor.getByLabel("Version label").locator("..")).toContainText(
+    "Version label (required)",
+  );
+  await editor.getByLabel("Version label").fill("Vienna concert");
+  await editor.getByLabel("Conductor").fill("Carlos Kleiber");
+  await editor.getByLabel("Performers").fill("Soloist One\nSoloist Two");
+  await editor.getByLabel("Performance year").fill("1989");
+  await editor.getByLabel("Performance date").fill("1990-03-01");
+  await editor.getByRole("button", { name: "Save version" }).click();
+  await expect(editor.getByRole("alert")).toHaveText(
+    "The performance year must match the performance date.",
+  );
+  await editor.getByLabel("Performance date").clear();
+  await editor.getByRole("button", { name: "Cancel" }).click();
+  await page.getByRole("button", { name: "Keep draft" }).click();
+  await reloadDemo(page);
+  await page.getByRole("button", { name: "Resume draft" }).click();
+  await expect(editor.getByLabel("Performance year")).toHaveValue("1989");
+  await editor.getByRole("button", { name: "Save version" }).click();
+  await expect(editor).not.toBeVisible();
+
+  await versions.getByText("Vienna concert", { exact: true }).click();
+  await expect(versions.getByText("1989", { exact: true })).toBeVisible();
+  await expect(versions.getByText("Soloist One, Soloist Two")).toBeVisible();
+  await page.getByRole("button", { name: "Log a listen" }).first().click();
+  const versionSelect = editor.getByRole("combobox", { name: "Version" });
+  const attendance = editor.getByRole("checkbox", {
+    name: "Attended in person",
+  });
+  await expect(versionSelect).toHaveValue("");
+  await expect(attendance).not.toBeChecked();
+  await versionSelect.selectOption({ label: "Vienna concert" });
+  await attendance.check();
+  await editor
+    .getByRole("combobox", { name: "Listening notes" })
+    .fill("A memorable performance");
+  await editor.getByRole("button", { name: "Save listen" }).click();
+  await expect(editor).not.toBeVisible();
+  await reloadDemo(page);
+
+  const listen = page
+    .locator(".listen-row")
+    .filter({ hasText: "A memorable performance" });
+  await expect(listen.locator(".listen-context")).toHaveText(
+    "Vienna concert · Attended in person",
+  );
+  await listen.click();
+  await expect(versionSelect).toHaveCSS("appearance", "none");
+  await expect(editor.locator(".select-wrap > svg")).toBeVisible();
+  await expect(attendance).toHaveCSS("width", "13px");
+  await expect(versionSelect.locator("option:checked")).toHaveText(
+    "Vienna concert",
+  );
+  await expect(attendance).toBeChecked();
+  await editor.getByRole("button", { name: "Cancel" }).click();
+
+  await expect(versions.getByText("1989", { exact: true })).toBeHidden();
+  await versions
+    .getByRole("button", { name: "Edit version: Vienna concert" })
+    .click();
+  await editor.getByLabel("Version label").fill("Vienna, 1989");
+  await editor.getByRole("button", { name: "Save changes" }).click();
+  await expect(listen.locator(".listen-context")).toHaveText(
+    "Vienna, 1989 · Attended in person",
+  );
+  await page.getByRole("link", { name: "Profile" }).click();
+  const activity = page.getByRole("region", { name: "Activity" });
+  await expect(
+    activity.getByText("Vienna, 1989 · Attended in person"),
+  ).toBeVisible();
+  await page.goto(workUrl);
+
+  await versions
+    .getByRole("button", { name: "Edit version: Vienna, 1989" })
+    .click();
+  await editor.getByText("Delete version", { exact: true }).click();
+  await editor
+    .getByRole("button", { name: "Delete version permanently" })
+    .click();
+  await expect(versions.getByText("Vienna, 1989", { exact: true })).toHaveCount(
+    0,
+  );
+  await expect(listen.locator(".listen-context")).toHaveText(
+    "Attended in person",
+  );
+  await expect(listen).toContainText("A memorable performance");
 });
 
 test("new listening entry survives reload", async ({ page }) => {

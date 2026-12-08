@@ -43,6 +43,7 @@ export type DraftTarget =
   | { kind: "genre"; item?: Genre }
   | { kind: "instrument"; item?: Instrument }
   | { kind: "instruments"; item: Album }
+  | { kind: "version"; item: Album; versionId?: string }
   | { kind: "listen"; item: Album; entry?: ListeningEntry };
 export type Draft = {
   version: 1;

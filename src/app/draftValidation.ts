@@ -51,6 +51,8 @@ const albumInstrumentSchema = instrumentSchema.extend({
 const listeningEntrySchema = z.looseObject({
   id: z.string(),
   rating: z.number().int().min(1).max(10).nullable(),
+  versionId: z.string().nullish(),
+  attendedInPerson: z.boolean().nullish(),
   listenedAt: z.string(),
   notes: z.string().nullable(),
   createdAt: z.string(),
@@ -92,6 +94,11 @@ const draftTargetSchema = z.discriminatedUnion("kind", [
     item: instrumentSchema.optional(),
   }),
   z.looseObject({ kind: z.literal("instruments"), item: albumSchema }),
+  z.looseObject({
+    kind: z.literal("version"),
+    item: albumSchema,
+    versionId: z.string().optional(),
+  }),
   z.looseObject({
     kind: z.literal("listen"),
     item: albumSchema,
