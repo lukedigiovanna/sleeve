@@ -3,7 +3,6 @@ import { test, expect } from "@playwright/test";
 const palettes = {
   editorial: "rgb(245, 241, 232)",
   sage: "rgb(24, 27, 23)",
-  walnut: "rgb(35, 26, 21)",
   prism: "rgb(16, 17, 24)",
   nocturne: "rgb(33, 19, 28)",
   soul: "rgb(226, 187, 130)",
@@ -13,10 +12,9 @@ test("themes switch immediately, style every page, and persist through refresh",
   page,
 }) => {
   await page.goto("/#profile");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "walnut");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "sage");
   await page.locator("#auth-demo").click();
   await expect(page.locator("#theme-select option")).toHaveText([
-    "Walnut",
     "Sage",
     "Prism",
     "Soul",
@@ -181,7 +179,7 @@ test("invalid stored themes and unavailable storage use a usable default", async
     localStorage.setItem("sleeve-theme", "invalid"),
   );
   await page.goto("/");
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "walnut");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "sage");
   await page.addInitScript(() => {
     Storage.prototype.getItem = () => {
       throw new Error("Storage blocked");
@@ -192,24 +190,24 @@ test("invalid stored themes and unavailable storage use a usable default", async
   });
   await page.goto("/#profile");
   await page.locator("#auth-demo").click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "walnut");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "sage");
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page.locator("#theme-select").selectOption("prism");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "prism");
 });
 
-for (const removedTheme of ["midnight", "modern"]) {
-  test(`removed ${removedTheme} preference falls back to Walnut`, async ({
+for (const removedTheme of ["midnight", "modern", "walnut"]) {
+  test(`removed ${removedTheme} preference falls back to Sage`, async ({
     page,
   }) => {
     await page.addInitScript((theme) => {
       localStorage.setItem("sleeve-theme", theme);
     }, removedTheme);
     await page.goto("/");
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "walnut");
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "sage");
     await expect(page.locator("body")).toHaveCSS(
       "background-color",
-      palettes.walnut,
+      palettes.sage,
     );
   });
 }
