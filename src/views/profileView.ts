@@ -1,3 +1,4 @@
+import { renderBackLink } from "../components/backLink.ts";
 import { currentTheme, themeOptions } from "../app/theme.ts";
 import { libraryUrl } from "../app/libraryUrl.ts";
 import { renderActivitySection } from "./activityView.ts";
@@ -177,14 +178,9 @@ export function renderProfileView(
   ];
 
   return /* HTML */ `<div class="profile-page">
-    <a class="back-link" href="#">${icon("back", 17)} Back to library</a>
+    ${renderBackLink("#", "library")}
     <header class="profile-heading">
-      <div>
-        <h1 id="page-title">Profile</h1>
-        <p id="profile-email">
-          ${escapeHtml(email ?? (authenticated ? "Your account" : "Demo library"))}
-        </p>
-      </div>
+      <h1 id="page-title">Profile</h1>
       <button
         type="button"
         class="button secondary"
@@ -193,6 +189,9 @@ export function renderProfileView(
       >
         Settings
       </button>
+      <p id="profile-email">
+        ${escapeHtml(email ?? (authenticated ? "Your account" : "Demo library"))}
+      </p>
     </header>
     <dl class="profile-stats">
       ${metrics

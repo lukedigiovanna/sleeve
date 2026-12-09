@@ -1,3 +1,4 @@
+import { syncListenAttendance } from "./listening";
 import { restoreListeningNoteEditor } from "../components/listeningNoteEditor";
 import { syncCountryPicker } from "../components/countryPicker";
 import { linkRow, updateCatalogImage } from "../components/formFields";
@@ -188,8 +189,15 @@ export class EditorDraftController implements EditorDrafts {
     const form = this.ops.editor.querySelector("form");
     if (!form) return false;
     const isImportReview = target.kind === "album" && target.mode === "review";
-    if (open && !this.draft && !isImportReview && !this.ops.hasChanges())
+    if (open && !isImportReview && !this.ops.hasChanges()) {
+      if (this.draft) {
+        this.draft = undefined;
+        this.writeDraft();
+      }
+
+      this.ops.editor.querySelector(".draft-indicator")?.remove();
       return false;
+    }
 
     const previous = this.draft;
     this.draft = {
@@ -346,8 +354,12 @@ export class EditorDraftController implements EditorDrafts {
     const rating = this.ops.editor.querySelector<HTMLInputElement>(
       '[name="rating"]:checked',
     );
-    if (this.ops.editor.querySelector("#listen-form"))
+    const listenForm =
+      this.ops.editor.querySelector<HTMLFormElement>("#listen-form");
+    if (listenForm) {
+      syncListenAttendance(listenForm);
       this.ops.updateRating(rating?.value ? Number(rating.value) : null);
+    }
     this.lifecycle.queue(() => {
       this.ops.setBaseline(saved.baseline);
       this.state.source = saved.source;

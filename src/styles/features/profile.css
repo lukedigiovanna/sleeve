@@ -1,19 +1,15 @@
 .profile-page {
   padding-block: var(--page-top-gap) 48px;
 }
-.profile-page > .back-link {
-  margin-bottom: 4px;
-}
 .profile-heading {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 8px 16px;
+  column-gap: 16px;
   margin-block: 8px 16px;
 }
-.profile-heading > div {
-  min-width: 0;
+.profile-heading p {
+  grid-column: 1 / -1;
   overflow-wrap: anywhere;
 }
 .profile-heading h1 {

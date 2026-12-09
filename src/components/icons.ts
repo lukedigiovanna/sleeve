@@ -46,6 +46,8 @@ const paths: Record<string, string> = {
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
   music:
     '<path d="M9 18V5l11-2v13M9 8l11-2"/><ellipse cx="6.5" cy="18" rx="2.5" ry="2"/><ellipse cx="17.5" cy="16" rx="2.5" ry="2"/>',
+  "treble-clef":
+    '<path d="M10 17c-3-2-1-6 2-6 5-1 7 5 3 7-4 2-9-1-8-5 1-4 8-5 8-9 0-2-1-3-2-2-3 3-2 7-1 11l2 6c1 4-4 5-5 2"/>',
   wikipedia: '<path d="M2 5h5m10 0h5M3.5 5l6 14L16 5M8 5h8m-6 0 6 14 5-14"/>',
   headphones:
     '<path d="M3 14v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="13" width="5" height="7" rx="2"/><rect x="16" y="13" width="5" height="7" rx="2"/>',

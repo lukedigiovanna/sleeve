@@ -1,3 +1,4 @@
+import { renderBackLink } from "../components/backLink";
 import { renderResultsMeta } from "../components/resultsMeta";
 import { compareSortValues, type SortSelection } from "../app/librarySort";
 import {
@@ -185,9 +186,7 @@ export function renderInstrumentDetail(
     class="instrument-page"
     aria-labelledby="page-title"
   >
-    <a class="back-link" href="#instruments"
-      >${icon("back", 17)} Back to instruments</a
-    >
+    ${renderBackLink("#instruments", "instruments")}
     <div class="instrument-page-heading">
       <div>
         <div class="catalog-detail-summary">

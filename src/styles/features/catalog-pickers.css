@@ -24,13 +24,17 @@
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.35rem 0.65rem;
+  padding: 3px 10px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: transparent;
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+:is(.instrument-results, .inline-instrument-create) .button.compact {
+  min-height: 30px;
+  padding-block: 3px;
 }
 .instrument-results {
   display: flex;
@@ -155,7 +159,10 @@ dialog {
     font-size: 16px;
   }
   .instrument-chip,
-  .instrument-results .button {
+  :is(.instrument-results, .inline-instrument-create) .button.compact {
+    min-height: 36px;
+  }
+  .catalog-search .instrument-results .button {
     min-height: 44px;
   }
 }

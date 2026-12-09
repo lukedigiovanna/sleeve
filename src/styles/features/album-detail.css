@@ -1,18 +1,5 @@
 .detail {
-  padding: 27px 0 65px;
-}
-.back-link {
-  display: inline-flex;
-  gap: 7px;
-  align-items: center;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color-accent-text);
-  margin-bottom: 23px;
-}
-.back-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  padding: var(--page-top-gap) 0 65px;
 }
 .album-hero {
   position: relative;
@@ -34,6 +21,12 @@
 .album-sleeve > .cover {
   border-radius: 7px;
   box-shadow: 0 9px 25px var(--color-shadow);
+}
+.album-hero-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
 }
 .album-hero h1 {
   font: 400 clamp(37px, 5vw, 69px)/1.03 var(--serif);

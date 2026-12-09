@@ -1,3 +1,5 @@
+import { renderBackLink } from "../components/backLink";
+import { renderDetailHeading } from "../components/detailHeading";
 import type { LibraryData } from "../types/library";
 import {
   listeningNoteTargets,
@@ -39,25 +41,20 @@ function renderHistoryRow(
   const contextId = `listen-context-${escapeHtml(listen.id)}`;
   const description = context ? ` aria-describedby="${contextId}"` : "";
   const editAttributes = `data-action="edit-listen" data-id="${escapeHtml(listen.id)}" aria-label="${label}"${description}`;
-  const editIcon = icon("edit", 15);
-  const edit = note.hasLinks
-    ? /* HTML */ `<button
-        type="button"
-        class="icon-button listen-edit"
-        ${editAttributes}
-      >
-        ${editIcon}
-      </button>`
-    : /* HTML */ `<span class="listen-edit">${editIcon}</span>`;
   const body = /* HTML */ `<span class="listen-top">
-      <time datetime="${escapeHtml(listen.listenedAt)}">${date}</time>
-      ${renderRating(listen.rating, true)} ${edit}
+      <span class="listen-when">
+        <time datetime="${escapeHtml(listen.listenedAt)}">${date}</time>
+        ${context ? /* HTML */ `<span class="listen-context" id="${contextId}">${escapeHtml(context)}</span>` : ""}
+      </span>
+      ${renderRating(listen.rating, true)}
     </span>
-    ${context ? /* HTML */ `<span class="listen-context" id="${contextId}">${escapeHtml(context)}</span>` : ""}
     ${listen.notes ? /* HTML */ `<span class="listen-notes">${note.html}</span>` : ""}`;
 
   if (note.hasLinks)
-    return /* HTML */ `<article class="listen-row">${body}</article>`;
+    return /* HTML */ `<article class="listen-row">
+      <button type="button" class="listen-row-edit" ${editAttributes}></button>
+      ${body}
+    </article>`;
 
   return /* HTML */ `<button type="button" class="listen-row" ${editAttributes}>
     ${body}
@@ -71,10 +68,7 @@ function renderAdditionalCredits(additionalArtists: Album["artists"]): string {
           class="additional-credits"
           aria-labelledby="credits-title"
         >
-          <div class="detail-heading">
-            ${icon("people", 21)}
-            <h2 id="credits-title">Additional credits</h2>
-          </div>
+          ${renderDetailHeading("credits-title", "Additional credits", "people")}
           <ul class="additional-credit-list">
             ${additionalArtists.map((artist) => /* HTML */ `<li><a href="${artistUrl(artist.id)}">${escapeHtml(artist.name)}</a><span class="artist-role-label">${roleLabel(artist.role)}</span></li>`).join("")}
           </ul>
@@ -85,18 +79,19 @@ function renderAdditionalCredits(additionalArtists: Album["artists"]): string {
 
 function renderFeaturedInstruments(instruments: Album["instruments"]): string {
   return /* HTML */ ` <section aria-labelledby="instruments-title">
-    <div class="detail-heading">
-      ${icon("music", 21)}
-      <h2 id="instruments-title">Featured instruments</h2>
-      <button
+    ${renderDetailHeading(
+      "instruments-title",
+      "Featured instruments",
+      "music",
+      /* HTML */ `<button
         type="button"
         class="button section-edit"
         data-action="edit-instruments"
         aria-label="Edit featured instruments"
       >
         ${icon("edit", 14)} Edit
-      </button>
-    </div>
+      </button>`,
+    )}
     ${instruments.length ? /* HTML */ `<div class="tags">${instruments.map((item) => /* HTML */ `<a class="chip" href="${instrumentUrl(item.id)}">${escapeHtml(item.name)}</a>`).join("")}</div>` : /* HTML */ `<p class="muted">No featured instruments added yet.</p>`}
   </section>`;
 }
@@ -220,11 +215,14 @@ export function renderAlbumDetailView(
   const metadata = workMetadata(album);
 
   return /* HTML */ `<div class="detail">
-    <a class="back-link" href="#">${icon("back", 17)} Back to library</a>
+    ${renderBackLink("#", "library")}
     <section class="album-hero" aria-labelledby="page-title">
       ${renderVinylControl(album)}
       <div class="album-hero-info">
-        <h1 id="page-title">${escapeHtml(album.title)}</h1>
+        <div class="album-hero-title">
+          <h1 id="page-title">${escapeHtml(album.title)}</h1>
+          ${metadata ? /* HTML */ `<p class="detail-meta">${escapeHtml(metadata)}</p>` : ""}
+        </div>
         <p class="detail-artist">
           ${
             primaryArtists.length
@@ -257,18 +255,19 @@ export function renderAlbumDetailView(
     <div class="detail-body">
       <div>
         <section aria-labelledby="history-title">
-          <div class="detail-heading">
-            ${icon("history", 21)}
-            <h2 id="history-title">Listening history</h2>
-            <button
+          ${renderDetailHeading(
+            "history-title",
+            "Listening history",
+            "history",
+            /* HTML */ `<button
               type="button"
               class="button section-edit"
               data-action="listen"
               aria-label="Log a listen"
             >
               ${icon("plus", 14)} Log
-            </button>
-          </div>
+            </button>`,
+          )}
           ${
             listens.length
               ? /* HTML */ `<div class="divided-rows">
@@ -289,34 +288,25 @@ export function renderAlbumDetailView(
         </section>
       </div>
       <div class="album-sidebar">
-        ${
-          metadata
-            ? /* HTML */ `<section aria-labelledby="work-details-title">
-                <div class="detail-heading">
-                  <h2 id="work-details-title">Work details</h2>
-                </div>
-                <p class="detail-meta">${escapeHtml(metadata)}</p>
-              </section>`
-            : ""
-        }
-        ${renderWorkVersions(album)}
         ${renderAdditionalCredits(additionalArtists)}
-        ${renderFeaturedInstruments(album.instruments)}
         <section aria-labelledby="links-title">
-          <div class="detail-heading">
-            ${icon("link", 21)}
-            <h2 id="links-title">Music links</h2>
-            <button
+          ${renderDetailHeading(
+            "links-title",
+            "Music links",
+            "link",
+            /* HTML */ `<button
               type="button"
               class="button section-edit"
               data-action="edit-links"
               aria-label="Edit music links"
             >
               ${icon("edit", 14)} Edit
-            </button>
-          </div>
+            </button>`,
+          )}
           ${renderExternalLinks(album.links) || /* HTML */ `<p class="muted">No music links added.</p>`}
         </section>
+        ${renderFeaturedInstruments(album.instruments)}
+        ${renderWorkVersions(album)}
       </div>
     </div>
     <div class="album-footer">

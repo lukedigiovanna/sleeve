@@ -1,3 +1,4 @@
+import { renderBackLink } from "../components/backLink";
 import { renderResultsMeta } from "../components/resultsMeta";
 import { renderCatalogHeading } from "../components/catalogHeading";
 import { renderCatalogSearchRow } from "../components/catalogSearchRow";
@@ -163,7 +164,7 @@ export function renderGenreDetail(
     album.genres.some((assigned) => assigned.id === genre.id),
   );
   return /* HTML */ `<section class="instrument-page genre-detail">
-    <a class="back-link" href="#genres">Back to genres</a>
+    ${renderBackLink("#genres", "genres")}
     <div class="instrument-page-heading">
       <div class="genre-title">
         <h1 id="page-title">${e(genre.name)}</h1>

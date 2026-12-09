@@ -406,6 +406,7 @@ test("unrated albums show a label in list view and omit the detail rating", asyn
 
 test("album fields and music links survive save and reload", async ({
   page,
+  isMobile,
 }) => {
   await openAlbum(page);
   await page.locator('[data-action="edit"]').click();
@@ -426,16 +427,30 @@ test("album fields and music links survive save and reload", async ({
     .last()
     .fill("https://example.com/record?a=1&b=2");
   await page.locator('[name="linkLabel"]').last().fill("Test music link");
+  await page.getByRole("button", { name: "Add music link" }).click();
+  const classicalUrl = "https://classical.music.apple.com/us/album/1234";
+  await page.locator('[name="linkUrl"]').last().fill(classicalUrl);
   await page.locator('#album-form button[type="submit"]').click();
   await expect(page.locator("#editor")).not.toBeVisible();
   await reloadDemo(page);
   await expect(page.locator("#page-title")).toHaveText(
     'Regression "album" & friends',
   );
-  const workDetails = page.getByRole("region", { name: "Work details" });
-  await expect(workDetails.locator(".detail-meta")).toHaveText(
-    "D minor · Op. 125",
-  );
+  const workMetadata = page.locator(".album-hero-title .detail-meta");
+  await expect(workMetadata).toHaveText("D minor · Op. 125");
+  if (isMobile) {
+    const titleBounds = (await page.locator("#page-title").boundingBox())!;
+    const metadataBounds = (await workMetadata.boundingBox())!;
+    expect(metadataBounds.y).toBeGreaterThanOrEqual(
+      titleBounds.y + titleBounds.height,
+    );
+  }
+  await expect(
+    page.getByRole("link", {
+      name: "Apple Classical (opens in a new tab)",
+      exact: true,
+    }),
+  ).toHaveAttribute("href", classicalUrl);
   await expect(page.locator(".detail-artist")).not.toContainText("Op. 125");
   await expect(
     page.getByRole("link", {
@@ -476,7 +491,7 @@ test("album fields and music links survive save and reload", async ({
     .fill("Symphony in d minor");
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.locator("#page-title")).toHaveText("Symphony in d minor");
-  await expect(workDetails.locator(".detail-meta")).toHaveText("Op. 125");
+  await expect(workMetadata).toHaveText("Op. 125");
   await page.getByRole("link", { name: "Back to library" }).click();
   await expect(listMetadata).toHaveText("Op. 125");
 
@@ -486,7 +501,7 @@ test("album fields and music links survive save and reload", async ({
   await page.getByRole("textbox", { name: "Catalog number" }).clear();
   await page.getByRole("button", { name: "Save changes" }).click();
   await expect(page.locator("#editor")).not.toBeVisible();
-  await expect(workDetails).toHaveCount(0);
+  await expect(workMetadata).toHaveCount(0);
   await page.getByRole("link", { name: "Back to library" }).click();
   await expect(listMetadata).toHaveCount(0);
 });
@@ -549,6 +564,11 @@ test("work versions can be saved, attached to a listen, renamed, and deleted", a
   const workUrl = page.url();
   const versions = page.getByRole("region", { name: "Versions" });
   const editor = page.locator("#editor");
+  await expect(versions.getByText("No versions added yet.")).toBeVisible();
+  await expect(versions.locator(".detail-heading > svg")).toBeVisible();
+  await page.getByRole("button", { name: "Log a listen" }).first().click();
+  await expect(editor.getByLabel("Attended in person")).toBeHidden();
+  await editor.getByRole("button", { name: "Cancel" }).click();
   await versions.getByRole("button", { name: "Add a version" }).click();
   await expect(editor.getByLabel("Version label").locator("..")).toContainText(
     "Version label (required)",
@@ -580,7 +600,11 @@ test("work versions can be saved, attached to a listen, renamed, and deleted", a
     name: "Attended in person",
   });
   await expect(versionSelect).toHaveValue("");
-  await expect(attendance).not.toBeChecked();
+  await expect(attendance).toBeHidden();
+  await versionSelect.selectOption({ label: "Vienna concert" });
+  await expect(attendance).toBeVisible();
+  await versionSelect.selectOption("");
+  await expect(attendance).toBeHidden();
   await versionSelect.selectOption({ label: "Vienna concert" });
   await attendance.check();
   await editor
@@ -824,8 +848,10 @@ test("listening draft status appears on hover or tap", async ({
   const icon = row.getByRole("button", { name: "Draft status" });
   const message = row.locator("[data-draft-status]");
   const notes = page.locator("#listening-notes");
+  const initialHeight = (await row.boundingBox())!.height;
   await notes.fill("An unfinished listening note");
   await expect(message).toHaveText("Draft saved on this device");
+  expect((await row.boundingBox())!.height).toBe(initialHeight);
   await expect(message).toHaveCSS("opacity", "0");
 
   if (isMobile) {
@@ -846,6 +872,10 @@ test("listening draft status appears on hover or tap", async ({
   }
 
   await expect(message).toHaveCSS("opacity", "0");
+
+  await notes.clear();
+  await expect(icon).toHaveCount(0);
+  expect((await row.boundingBox())!.height).toBe(initialHeight);
 });
 
 test("note-only listens survive reload and preserve the latest rating", async ({
