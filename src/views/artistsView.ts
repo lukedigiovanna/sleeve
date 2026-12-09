@@ -1,3 +1,4 @@
+import { renderBackLink } from "../components/backLink";
 import { renderResultsMeta } from "../components/resultsMeta";
 import { findCountry } from "../app/countries";
 import { libraryUrl } from "../app/libraryUrl";
@@ -244,7 +245,7 @@ export function renderArtistDetail(
     class="instrument-page"
     aria-labelledby="page-title"
   >
-    <a class="back-link" href="#artists">${icon("back", 17)} Back to artists</a>
+    ${renderBackLink("#artists", "artists")}
     <header class="artist-page-heading">
       <h1 id="page-title">${e(item.name)}</h1>
       <div class="artist-profile">

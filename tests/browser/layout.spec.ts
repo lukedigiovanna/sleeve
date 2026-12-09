@@ -120,3 +120,38 @@ test("header actions fit the viewport and retain accessible names", async ({
   await expect(profile).toHaveAttribute("aria-current", "page");
   await expect(divider).toBeHidden();
 });
+
+test("detail pages align their back links", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#auth-demo").click();
+  await page.locator('main a[href^="#album/"]').first().click();
+  const backLink = page.locator("main .back-link");
+  const placement = () =>
+    backLink.evaluate((link) => {
+      const bounds = link.getBoundingClientRect();
+      const main = link.closest("main")!.getBoundingClientRect();
+      return { x: bounds.x - main.x, y: bounds.y - main.y };
+    });
+
+  await expect(backLink).toHaveText("Back to library");
+  const workPlacement = await placement();
+  for (const [catalog, detail] of [
+    ["artists", "artist"],
+    ["genres", "genre"],
+    ["instruments", "instrument"],
+  ]) {
+    await page.evaluate((catalog) => {
+      location.hash = catalog;
+    }, catalog);
+    await page.locator(`main a[href^="#${detail}/"]`).first().click();
+    await expect(backLink).toHaveText(`Back to ${catalog}`);
+    expect(await placement()).toEqual(workPlacement);
+  }
+
+  await page.getByRole("link", { name: "Profile", exact: true }).click();
+  await expect(
+    page.getByRole("heading", { name: "Profile", exact: true }),
+  ).toBeVisible();
+  await expect(backLink).toHaveAccessibleName(/^Back to /);
+  expect(await placement()).toEqual(workPlacement);
+});

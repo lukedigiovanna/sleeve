@@ -1,3 +1,4 @@
+import { renderBackLinkLabel } from "../components/backLink";
 import { librarySorting, selectBrowseSort } from "../components/sortOptions";
 import type { Album, Artist, Genre, Instrument } from "../types/albums";
 import type { LibraryData } from "../types/library";
@@ -26,7 +27,6 @@ import { renderGenreDetail } from "../views/genresView";
 import { renderInstrumentDetail } from "../views/instrumentsView";
 import { albumUrl } from "../components/presentation";
 import { icon } from "../components/icons";
-import { escapeHtml } from "../components/html";
 import { focusForTyping } from "./device";
 import { genreUrl } from "./genres";
 import { instrumentUrl } from "./instruments";
@@ -307,8 +307,7 @@ export class AppRouter {
     if (backLink && previous !== undefined) {
       const label = this.routeLabel(previous);
       backLink.href = previous || "#";
-      backLink.innerHTML = /* HTML */ `${icon("back", 17)} Back to
-      ${escapeHtml(label)}`;
+      backLink.innerHTML = renderBackLinkLabel(label);
       backLink.dataset.routeBack = "";
     }
     document.title = this.pageTitle(section, {

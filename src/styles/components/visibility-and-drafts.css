@@ -80,11 +80,17 @@
 }
 
 .listen-intro {
+  position: relative;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  padding-inline-end: 40px;
   margin-bottom: 13px;
+}
+.listen-intro .draft-indicator {
+  position: absolute;
+  inset-inline-end: 0;
+  top: 50%;
+  transform: translateY(-50%);
 }
 .listen-intro .dialog-intro {
   margin: 0;

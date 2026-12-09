@@ -63,6 +63,12 @@ test("profile charts, grouping, and return navigation", async ({ page }) => {
   await page.goForward();
   await expect(page.locator("#page-title")).toHaveText("Profile");
   const settings = page.getByRole("button", { name: "Settings", exact: true });
+  const titleBounds = (await page.locator("#page-title").boundingBox())!;
+  const settingsBounds = (await settings.boundingBox())!;
+  expect(settingsBounds.y + settingsBounds.height / 2).toBeCloseTo(
+    titleBounds.y + titleBounds.height / 2,
+    0,
+  );
   const dialog = page.getByRole("dialog", { name: "Settings" });
   await expect(dialog).toBeHidden();
   await settings.click();

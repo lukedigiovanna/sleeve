@@ -44,3 +44,17 @@
 .divided-rows > * {
   border-top: 1px solid var(--line-soft);
 }
+
+.back-link {
+  display: inline-flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  margin-bottom: 23px;
+}
+.back-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

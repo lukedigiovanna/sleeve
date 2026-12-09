@@ -34,6 +34,29 @@ export interface Listening {
   click: (button: HTMLButtonElement, album?: Album) => boolean;
 }
 
+export function syncListenAttendance(form: HTMLFormElement): void {
+  const version = form.querySelector<HTMLSelectElement>('[name="versionId"]');
+  const label = form.querySelector<HTMLLabelElement>(".listen-attendance");
+  if (!label) return;
+
+  label.hidden = !version?.value;
+  label.querySelector("input")!.disabled = label.hidden;
+}
+
+function attendanceForSave(
+  versionId: string,
+  data: FormData,
+  entry?: ListeningEntry,
+): boolean | null {
+  if (!versionId) {
+    if (entry?.versionId) return null;
+    return entry?.attendedInPerson ?? null;
+  }
+  if (data.has("attendedInPerson")) return true;
+
+  return entry?.attendedInPerson == null ? null : false;
+}
+
 export function createListening(ops: ListeningDependencies): Listening {
   function openListen(album: Album, entry?: ListeningEntry): void {
     if (!ops.beginDraft({ kind: "listen", item: album, entry })) return;
@@ -143,8 +166,14 @@ ${escapeHtml(entry?.notes ?? "")}</textarea>
       </form>`,
       entry ? "#listening-notes" : '[name="date"]',
     );
+    const form = ops.editor.querySelector<HTMLFormElement>("#listen-form")!;
+    syncListenAttendance(form);
+    form.querySelector('[name="versionId"]')?.addEventListener("change", () => {
+      syncListenAttendance(form);
+    });
+
     new ListeningNoteEditor({
-      form: ops.editor.querySelector("#listen-form")!,
+      form,
       targets: () => listeningNoteTargets(ops.library()),
       suggested: suggestedNoteLinks(album),
     });
@@ -231,11 +260,7 @@ ${escapeHtml(entry?.notes ?? "")}</textarea>
       rating: parsed.data.rating,
       notes: parsed.data.notes,
       versionId: versionId || null,
-      attendedInPerson: data.has("attendedInPerson")
-        ? true
-        : entry?.attendedInPerson == null
-          ? null
-          : false,
+      attendedInPerson: attendanceForSave(versionId, data, entry),
     };
     if (entry) Object.assign(entry, updates);
     else

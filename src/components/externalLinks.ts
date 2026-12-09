@@ -10,6 +10,11 @@ const providers = [
     matches: (domain: string) => domain === "music.apple.com",
   },
   {
+    name: "Apple Classical",
+    icon: "treble-clef",
+    matches: (domain: string) => domain === "classical.music.apple.com",
+  },
+  {
     name: "YouTube",
     icon: "play",
     matches: (domain: string) =>
@@ -67,14 +72,18 @@ function orderedLinks(links: readonly ExternalLink[]): LinkPresentation[] {
 
 export interface ListeningLink {
   href: string;
-  provider: "Apple Music" | "YouTube";
+  provider: "Apple Music" | "Apple Classical" | "YouTube";
 }
 
 export function preferredListeningLink(
   links: readonly ExternalLink[],
 ): ListeningLink | undefined {
   for (const { href, provider } of orderedLinks(links)) {
-    if (provider === "Apple Music" || provider === "YouTube") {
+    if (
+      provider === "Apple Music" ||
+      provider === "Apple Classical" ||
+      provider === "YouTube"
+    ) {
       return { href, provider };
     }
   }

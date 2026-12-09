@@ -1,3 +1,4 @@
+import { renderDetailHeading } from "../components/detailHeading";
 import { escapeHtml } from "../components/html";
 import { icon } from "../components/icons";
 import { formatListeningDate } from "../components/listeningDate";
@@ -65,22 +66,24 @@ export function renderWorkVersions(work: Album): string {
   const versions = orderedVersions(work);
 
   return /* HTML */ `<section aria-labelledby="versions-title">
-    <div class="detail-heading">
-      <h2 id="versions-title">Versions</h2>
-      <button
+    ${renderDetailHeading(
+      "versions-title",
+      "Versions",
+      "disc",
+      /* HTML */ `<button
         type="button"
         class="button section-edit"
         data-action="add-work-version"
       >
         ${icon("plus", 14)} Add a version
-      </button>
-    </div>
+      </button> `,
+    )}
     ${
       versions.length
         ? /* HTML */ `<ul class="work-versions divided-rows">
             ${versions.map(renderVersion).join("")}
           </ul>`
-        : ""
+        : /* HTML */ `<p class="muted">No versions added yet.</p>`
     }
   </section>`;
 }

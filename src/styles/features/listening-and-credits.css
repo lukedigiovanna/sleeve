@@ -1,4 +1,5 @@
 .listen-row {
+  position: relative;
   display: block;
   width: 100%;
   padding: 4px 2px 6px;
@@ -9,24 +10,36 @@
   font: inherit;
   text-align: left;
 }
-button.listen-row {
+button.listen-row,
+.listen-row-edit {
   cursor: pointer;
+}
+.listen-row-edit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.listen-row .listen-note-link {
+  position: relative;
+  z-index: 1;
 }
 .listen-top {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 8px;
   min-height: 40px;
   font-size: 13px;
   font-weight: 650;
 }
-.listen-edit {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  min-height: 40px;
-  color: var(--muted);
+.listen-row:has(> .listen-notes) .listen-top {
+  min-height: 32px;
+}
+.listen-row > .listen-notes {
+  margin-top: 0;
 }
 .listen-notes {
   display: block;
@@ -35,13 +48,22 @@ button.listen-row {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+.listen-when .listen-context {
+  font-weight: 400;
+}
+.listen-when:has(.listen-context) {
+  padding-block: 2px;
+}
+.listen-top:has(.listen-context) + .listen-notes {
+  margin-top: 3px;
+}
 .listen-context {
   display: block;
   color: var(--muted);
   font-size: 12px;
   overflow-wrap: anywhere;
 }
-.listen-attendance {
+.listen-attendance:not([hidden]) {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -63,14 +85,16 @@ button.listen-row {
   padding-block: 8px;
   font-weight: 450;
 }
-button.listen-row:focus-visible {
+:is(button.listen-row, .listen-row-edit):focus-visible {
   outline-offset: -2px;
 }
-button.listen-row:is(:active, :focus-visible) {
+button.listen-row:is(:active, :focus-visible),
+.listen-row:has(> .listen-row-edit:is(:active, :focus-visible)) {
   background: var(--color-selected);
 }
 @media (hover: hover) {
-  button.listen-row:hover:not(:active, :focus-visible) {
+  button.listen-row:hover:not(:active, :focus-visible),
+  .listen-row:has(> .listen-row-edit:hover:not(:active, :focus-visible)) {
     background: var(--panel-hover);
   }
 }
